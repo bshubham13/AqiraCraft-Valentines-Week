@@ -8,6 +8,7 @@ export type ParticleMode =
   | "cocoa"
   | "teddy"
   | "seal"
+  | "embrace"
   | "burst";
 
 export interface HeartStyle {
@@ -35,6 +36,12 @@ export interface TeddyStyle {
 }
 
 export interface SealStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface EmbraceStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -157,6 +164,9 @@ export class ParticleEngine {
   private sealStyle: SealStyle = { centerY: 0.44, scale: 1.06, alpha: 0.9 };
   private sealPoints: HeartPoint[] = [];
 
+  private embraceStyle: EmbraceStyle = { centerY: 0.5, scale: 1.04, alpha: 0.9 };
+  private embracePoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -223,6 +233,10 @@ export class ParticleEngine {
 
   private get sealBase(): number {
     return this.isSmall ? 1040 : 1180;
+  }
+
+  private get embraceBase(): number {
+    return this.isSmall ? 1060 : 1220;
   }
 
   private get initialsBase(): number {
@@ -318,6 +332,7 @@ export class ParticleEngine {
     this.buildCocoaPoints();
     this.buildTeddyPoints();
     this.buildSealPoints();
+    this.buildEmbracePoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -351,6 +366,9 @@ export class ParticleEngine {
         break;
       case "seal":
         base = this.sealBase;
+        break;
+      case "embrace":
+        base = this.embraceBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -484,6 +502,14 @@ export class ParticleEngine {
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
     return this.sealPoints[mapped];
+  }
+
+  private embracePointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.embracePoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.embracePoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -808,6 +834,80 @@ export class ParticleEngine {
     this.sealPoints = points;
   }
 
+  /*
+   * The embrace: two great arms of warm light that sweep up from the bottom and
+   * close like arms cupping the names, their wrists meeting at the base in a
+   * bright knot, the top left gently open. Distinct from the perfect ring and
+   * the filled seal by being a cradle with a lit seam.
+   */
+  private buildEmbracePoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.embraceBase;
+    const unit = Math.min(this.w * 0.86, this.h * 0.52) * this.embraceStyle.scale;
+    const s = unit / 300;
+    const R = 150;
+    const cx = this.w / 2;
+    const cy = this.h * this.embraceStyle.centerY;
+    const points: HeartPoint[] = [];
+
+    const rim = Math.round(count * 0.34);
+    const echo = Math.round(count * 0.18);
+    const haze = Math.round(count * 0.34);
+    const knot = count - rim - echo - haze;
+
+    const DEG = Math.PI / 180;
+    const writeArm = (start: number, end: number, n: number, radius: number, alpha: number) => {
+      for (let k = 0; k < n; k += 1) {
+        const f = (k + 0.5) / Math.max(1, n);
+        const deg = start + (end - start) * f;
+        const a = deg * DEG;
+        const wobble = 1 + Math.sin(a * 9 + 0.6) * 0.02 + Math.sin(a * 4 - 1.1) * 0.014;
+        const rad = radius * wobble + (hash(k * 1.93 + deg) - 0.5) * 2.6;
+        points.push({
+          x: cx + Math.cos(a) * rad * s,
+          y: cy + Math.sin(a) * rad * s,
+          alpha: alpha * (0.82 + hash(k * 2.7 + 1.4) * 0.18),
+        });
+      }
+    };
+
+    /* The two arms: right from just left of the top gap, round the right side,
+       to the base; the left mirrored. Their wrists overlap at the base. */
+    const rimHalf = Math.round(rim / 2);
+    writeArm(292, 448, rimHalf, R, 1);
+    writeArm(92, 248, rim - rimHalf, R, 1);
+
+    /* A fainter inner echo of each arm, for depth. */
+    const echoHalf = Math.round(echo / 2);
+    writeArm(296, 444, echoHalf, R * 0.86, 0.5);
+    writeArm(96, 244, echo - echoHalf, R * 0.86, 0.5);
+
+    /* A low haze of warmth held inside the arms — never bright, never a disk. */
+    for (let k = 0; k < haze; k += 1) {
+      const rad = Math.sqrt(hash(k * 3.31 + 2.1)) * R * 0.78;
+      const angle = hash(k * 5.13 + 4.4) * TAU;
+      points.push({
+        x: cx + Math.cos(angle) * rad * s,
+        y: cy + Math.sin(angle) * rad * s * 0.96,
+        alpha: 0.16 + (rad / (R * 0.78)) * 0.2 + hash(k + 8.2) * 0.08,
+      });
+    }
+
+    /* The bright knot where the wrists meet, at the base. */
+    for (let k = 0; k < knot; k += 1) {
+      const spread = (hash(k * 2.47 + 1.7) - 0.5) * 30;
+      const lift = (hash(k * 4.61 + 3.3) - 0.5) * 18;
+      points.push({
+        x: cx + spread * s,
+        y: cy + R * 0.97 * s + lift * s,
+        alpha: 0.9 + hash(k + 2.9) * 0.2,
+      });
+    }
+
+    this.embracePoints = points;
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -943,6 +1043,12 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "seal") this.renderStatic();
   }
 
+  setEmbraceStyle(style: Partial<EmbraceStyle>): void {
+    this.embraceStyle = { ...this.embraceStyle, ...style };
+    this.buildEmbracePoints();
+    if (this.reduced && this.mode === "embrace") this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
     if (this.reduced && (this.mode === "gather" || this.mode === "halo" || this.mode === "cocoa")) {
@@ -974,6 +1080,9 @@ export class ParticleEngine {
     }
     if (mode === "seal") {
       this.buildSealPoints();
+    }
+    if (mode === "embrace") {
+      this.buildEmbracePoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -1163,6 +1272,19 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.sealStyle.alpha * sp.alpha * shimmer * settle;
               }
             }
+          } else if (mode === "embrace") {
+            if (i < active) {
+              const ep = this.embracePointAt(i, active);
+              if (ep) {
+                p.tx = ep.x + Math.sin(timeSeconds * 0.4 + p.phase) * 1.2;
+                p.ty = ep.y + Math.cos(timeSeconds * 0.34 + p.phase) * 1.2;
+                p.pull = 0.05;
+                const breath = 0.8 + 0.2 * (0.5 + 0.5 * Math.sin(timeSeconds * 1.3 + p.phase * 0.35));
+                const shimmer =
+                  0.74 + 0.26 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.embraceStyle.alpha * ep.alpha * shimmer * breath;
+              }
+            }
           } else if (mode === "ring") {
             if (i < active) {
               const rp = this.ringPointAt(i, active);
@@ -1296,6 +1418,13 @@ export class ParticleEngine {
           y = sp.y;
           alpha = p.baseAlpha * this.sealStyle.alpha * sp.alpha * 0.94;
         }
+      } else if (mode === "embrace") {
+        const ep = this.embracePointAt(i, active);
+        if (ep) {
+          x = ep.x;
+          y = ep.y;
+          alpha = p.baseAlpha * this.embraceStyle.alpha * ep.alpha * 0.92;
+        }
       }
 
       const drawSize = p.size * 4.4;
@@ -1315,6 +1444,7 @@ export class ParticleEngine {
     this.cocoaPoints = [];
     this.teddyPoints = [];
     this.sealPoints = [];
+    this.embracePoints = [];
     this.initialsPoints = [];
   }
 }

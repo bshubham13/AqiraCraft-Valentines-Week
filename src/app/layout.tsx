@@ -8,6 +8,7 @@ import "@/styles/propose-day.css";
 import "@/styles/chocolate-day.css";
 import "@/styles/teddy-day.css";
 import "@/styles/promise-day.css";
+import "@/styles/hug-day.css";
 import "@/styles/composer.css";
 
 const fraunces = Fraunces({
