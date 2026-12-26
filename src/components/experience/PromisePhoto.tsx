@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
-import { CairnMark } from "@/components/art/PromiseArt";
+import { KnotMark } from "@/components/art/PromiseArt";
 import { gsap } from "@/lib/gsap";
 import type { JourneyData } from "@/lib/journey";
 import { initialsFor } from "@/lib/journey";
@@ -152,7 +152,7 @@ export default function PromisePhoto({ data, motionMode }: PromisePhotoProps) {
                   <i>&amp;</i>
                   <span>{initials.second}</span>
                 </div>
-                <CairnMark className="promise-frame-mark" />
+                <KnotMark className="promise-frame-mark" />
                 <span className="promise-frame-floor" aria-hidden="true" />
               </div>
             </div>

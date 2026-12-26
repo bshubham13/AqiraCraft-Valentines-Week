@@ -7,7 +7,7 @@ export type ParticleMode =
   | "ring"
   | "cocoa"
   | "teddy"
-  | "cairn"
+  | "knot"
   | "burst";
 
 export interface HeartStyle {
@@ -34,7 +34,7 @@ export interface TeddyStyle {
   alpha: number;
 }
 
-export interface CairnStyle {
+export interface KnotStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -154,8 +154,8 @@ export class ParticleEngine {
   private teddyStyle: TeddyStyle = { centerY: 0.46, scale: 1, alpha: 0.82 };
   private teddyPoints: HeartPoint[] = [];
 
-  private cairnStyle: CairnStyle = { centerY: 0.48, scale: 1.08, alpha: 0.86 };
-  private cairnPoints: HeartPoint[] = [];
+  private knotStyle: KnotStyle = { centerY: 0.44, scale: 1.06, alpha: 0.9 };
+  private knotPoints: HeartPoint[] = [];
 
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
@@ -221,7 +221,7 @@ export class ParticleEngine {
     return this.isSmall ? 1080 : 1240;
   }
 
-  private get cairnBase(): number {
+  private get knotBase(): number {
     return this.isSmall ? 1040 : 1180;
   }
 
@@ -317,7 +317,7 @@ export class ParticleEngine {
     this.buildRingPoints();
     this.buildCocoaPoints();
     this.buildTeddyPoints();
-    this.buildCairnPoints();
+    this.buildKnotPoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -349,8 +349,8 @@ export class ParticleEngine {
       case "teddy":
         base = this.teddyBase;
         break;
-      case "cairn":
-        base = this.cairnBase;
+      case "knot":
+        base = this.knotBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -478,12 +478,12 @@ export class ParticleEngine {
     return this.teddyPoints[mapped];
   }
 
-  private cairnPointAt(index: number, active: number): HeartPoint | undefined {
-    const len = this.cairnPoints.length;
+  private knotPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.knotPoints.length;
     if (len === 0) return undefined;
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
-    return this.cairnPoints[mapped];
+    return this.knotPoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -739,78 +739,69 @@ export class ParticleEngine {
   }
 
   /*
-   * Cairn constellation — five stones stacked into a steady monument, with a
-   * single gold spark held above the top stone. Rim-weighted density keeps each
-   * stone's edge legible so the stack reads as weight, not a blob; the spark is
-   * a small, bright cluster that flickers like a kept flame. Local design space
-   * is 300 × 360 units, anchoring the base at the style's centerY.
+   * Knot constellation — two strands of light that braid into one unbroken
+   * figure-of-eight, the vow that has no loose end. The ribbon is sampled along
+   * a Gerono lemniscate with a soft thickness, a fainter inner echo, and a
+   * denser, brighter seal where the strands cross at the heart. Local design
+   * space is 300 × 300 units, centred at the style's centerY.
    */
-  private buildCairnPoints(): void {
+  private buildKnotPoints(): void {
     if (this.w < 2 || this.h < 2) return;
 
-    const count = this.cairnBase;
-    const unit = Math.min(this.w * 0.66, this.h * 0.5) * this.cairnStyle.scale;
-    const s = unit / 360;
+    const count = this.knotBase;
+    const unit = Math.min(this.w * 0.82, this.h * 0.44) * this.knotStyle.scale;
+    const s = unit / 300;
     const cx = this.w / 2;
-    const cy = this.h * this.cairnStyle.centerY;
-    const originY = 150;
-
-    type Stone = { y: number; rx: number; ry: number; w: number };
-    const stones: Stone[] = [
-      { y: 150, rx: 116, ry: 34, w: 1.3 },
-      { y: 100, rx: 98, ry: 30, w: 1.08 },
-      { y: 56, rx: 80, ry: 26, w: 0.92 },
-      { y: 18, rx: 60, ry: 21, w: 0.74 },
-      { y: -16, rx: 40, ry: 15, w: 0.56 },
-    ];
-    const totalWeight = stones.reduce((sum, stone) => sum + stone.w, 0);
-    const sparkCount = Math.round(count * 0.08);
-    const stoneCount = count - sparkCount;
+    const cy = this.h * this.knotStyle.centerY;
     const points: HeartPoint[] = new Array(count);
 
-    for (let i = 0; i < stoneCount; i += 1) {
-      const target = hash(i * 1.61 + 3.1) * totalWeight;
-      let stone = stones[stones.length - 1];
-      let acc = 0;
-      for (let b = 0; b < stones.length; b += 1) {
-        acc += stones[b].w;
-        if (target <= acc || b === stones.length - 1) {
-          stone = stones[b];
-          break;
-        }
-      }
+    const primary = Math.round(count * 0.68);
+    const echo = Math.round(count * 0.22);
+    const seal = count - primary - echo;
 
-      const rim = hash(i * 2.27 + 4.9) < 0.5;
-      const rad = rim
-        ? 0.88 + hash(i * 3.13 + 1.6) * 0.12
-        : Math.sqrt(hash(i * 4.31 + 7.9)) * 0.78;
-      const angle = hash(i * 5.53 + 2.1) * TAU;
-      const ex = Math.cos(angle) * rad * stone.rx;
-      const ey = Math.sin(angle) * rad * stone.ry;
+    /* The main ribbon — a figure-of-eight, softly thick so it reads as cord. */
+    for (let i = 0; i < primary; i += 1) {
+      const t = (i / primary) * TAU;
+      const lx = Math.sin(t) * 150;
+      const ly = Math.sin(t) * Math.cos(t) * 150;
+      const band = (hash(i * 3.11 + 1.7) - 0.5) * 9;
+      const nx = Math.cos(t) * 150;
+      const ny = (Math.cos(t) * Math.cos(t) - Math.sin(t) * Math.sin(t)) * 150;
+      const len = Math.max(1, Math.hypot(nx, ny));
+      const px = lx + (nx / len) * band;
+      const py = ly + (ny / len) * band;
+      const heart = Math.max(0, 1 - Math.hypot(lx, ly) / 78);
       points[i] = {
-        x: cx + ex * s,
-        y: cy + (stone.y + ey - originY) * s,
-        alpha: rim
-          ? 0.74 + hash(i + 3.4) * 0.26
-          : 0.48 + hash(i + 6.2) * 0.38,
+        x: cx + px * s,
+        y: cy + py * s,
+        alpha: 0.76 + hash(i + 2.3) * 0.24 + heart * 0.22,
       };
     }
 
-    /* The kept flame — a slim, bright spark above the top stone. */
-    const topEdge = -16 - 15;
-    for (let k = 0; k < sparkCount; k += 1) {
-      const t = (k + 0.5) / Math.max(1, sparkCount);
-      const flick = hash(k * 2.71 + 1.2);
-      const sy = topEdge - 16 - t * 52 - flick * 8;
-      const sx = (flick - 0.5) * 12 * (1 - t * 0.6);
-      points[stoneCount + k] = {
-        x: cx + sx * s,
-        y: cy + (sy - originY) * s,
-        alpha: 0.92 + hash(k + 1.3) * 0.2,
+    /* A fainter inner echo, tracing the same knot a breath smaller. */
+    for (let k = 0; k < echo; k += 1) {
+      const t = (k / Math.max(1, echo)) * TAU;
+      const lx = Math.sin(t) * 118;
+      const ly = Math.sin(t) * Math.cos(t) * 118;
+      points[primary + k] = {
+        x: cx + lx * s,
+        y: cy + ly * s,
+        alpha: 0.34 + hash(k + 5.1) * 0.22,
       };
     }
 
-    this.cairnPoints = points;
+    /* The seal — a bright, dense little heart where the strands cross. */
+    for (let j = 0; j < seal; j += 1) {
+      const rad = Math.sqrt(hash(j * 4.37 + 2.9)) * 30;
+      const angle = hash(j * 5.71 + 1.3) * TAU;
+      points[primary + echo + j] = {
+        x: cx + Math.cos(angle) * rad * s,
+        y: cy + Math.sin(angle) * rad * 0.7 * s,
+        alpha: 0.9 + hash(j + 3.3) * 0.2,
+      };
+    }
+
+    this.knotPoints = points;
   }
 
   private buildInitialsPoints(): void {
@@ -942,10 +933,10 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "teddy") this.renderStatic();
   }
 
-  setCairnStyle(style: Partial<CairnStyle>): void {
-    this.cairnStyle = { ...this.cairnStyle, ...style };
-    this.buildCairnPoints();
-    if (this.reduced && this.mode === "cairn") this.renderStatic();
+  setKnotStyle(style: Partial<KnotStyle>): void {
+    this.knotStyle = { ...this.knotStyle, ...style };
+    this.buildKnotPoints();
+    if (this.reduced && this.mode === "knot") this.renderStatic();
   }
 
   setFormation(value: number): void {
@@ -977,8 +968,8 @@ export class ParticleEngine {
     if (mode === "teddy") {
       this.buildTeddyPoints();
     }
-    if (mode === "cairn") {
-      this.buildCairnPoints();
+    if (mode === "knot") {
+      this.buildKnotPoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -1155,9 +1146,9 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * shimmer * heartbeat;
               }
             }
-          } else if (mode === "cairn") {
+          } else if (mode === "knot") {
             if (i < active) {
-              const sp = this.cairnPointAt(i, active);
+              const sp = this.knotPointAt(i, active);
               if (sp) {
                 p.tx = sp.x + Math.sin(timeSeconds * 0.4 + p.phase) * 0.9;
                 p.ty = sp.y + Math.cos(timeSeconds * 0.35 + p.phase) * 0.9;
@@ -1165,7 +1156,7 @@ export class ParticleEngine {
                 const settle = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(timeSeconds * 0.85 + p.phase * 0.5));
                 const shimmer =
                   0.76 + 0.24 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
-                desired = p.baseAlpha * this.cairnStyle.alpha * sp.alpha * shimmer * settle;
+                desired = p.baseAlpha * this.knotStyle.alpha * sp.alpha * shimmer * settle;
               }
             }
           } else if (mode === "ring") {
@@ -1294,12 +1285,12 @@ export class ParticleEngine {
           y = tp.y;
           alpha = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * 0.94;
         }
-      } else if (mode === "cairn") {
-        const sp = this.cairnPointAt(i, active);
+      } else if (mode === "knot") {
+        const sp = this.knotPointAt(i, active);
         if (sp) {
           x = sp.x;
           y = sp.y;
-          alpha = p.baseAlpha * this.cairnStyle.alpha * sp.alpha * 0.94;
+          alpha = p.baseAlpha * this.knotStyle.alpha * sp.alpha * 0.94;
         }
       }
 
@@ -1319,7 +1310,7 @@ export class ParticleEngine {
     this.ringPoints = [];
     this.cocoaPoints = [];
     this.teddyPoints = [];
-    this.cairnPoints = [];
+    this.knotPoints = [];
     this.initialsPoints = [];
   }
 }

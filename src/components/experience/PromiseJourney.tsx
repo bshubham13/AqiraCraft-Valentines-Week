@@ -4,7 +4,7 @@ import PromiseFinale from "./PromiseFinale";
 import PromiseLetter from "./PromiseLetter";
 import PromisePhoto from "./PromisePhoto";
 import PromiseVows from "./PromiseVows";
-import StoneChapter from "./StoneChapter";
+import BraidChapter from "./BraidChapter";
 import type { MotionMode } from "./GatherChapter";
 import type { JourneyData } from "@/lib/journey";
 import type { ParticleEngine } from "@/lib/particle-engine";
@@ -26,8 +26,8 @@ export default function PromiseJourney({
 }: PromiseJourneyProps) {
   return (
     <div className="promise-journey" data-scope={data.scope}>
-      <StoneChapter engineRef={engineRef} motionMode={motionMode} />
-      <PromiseVows motionMode={motionMode} />
+      <BraidChapter engineRef={engineRef} motionMode={motionMode} />
+      <PromiseVows engineRef={engineRef} motionMode={motionMode} />
       <PromiseLetter data={data} motionMode={motionMode} />
       <PromisePhoto data={data} motionMode={motionMode} />
       <PromiseFinale

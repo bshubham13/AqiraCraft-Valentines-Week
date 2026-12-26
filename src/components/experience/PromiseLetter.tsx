@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CairnMark } from "@/components/art/PromiseArt";
+import { KnotMark } from "@/components/art/PromiseArt";
 import { gsap } from "@/lib/gsap";
 import type { JourneyData } from "@/lib/journey";
 import { firstName } from "@/lib/journey";
@@ -110,6 +110,21 @@ export default function PromiseLetter({ data, motionMode }: PromiseLetterProps) 
           <span className="promise-glass-edge" aria-hidden="true" />
           <span className="promise-glass-sheen" aria-hidden="true" />
           <span className="promise-glass-engrave" aria-hidden="true" />
+          <svg
+            className="promise-glass-thread"
+            viewBox="0 0 320 40"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              className="promise-glass-thread-a"
+              d="M8 10 C 74 34 132 -2 192 20 C 244 39 288 15 312 25"
+            />
+            <path
+              className="promise-glass-thread-b"
+              d="M8 26 C 74 2 132 38 192 14 C 244 -6 288 19 312 9"
+            />
+          </svg>
 
           <div className="promise-glass-body">
             {paragraphs.map((paragraph, index) => (
@@ -131,7 +146,7 @@ export default function PromiseLetter({ data, motionMode }: PromiseLetterProps) 
         </article>
 
         <p className="promise-letter-foot micro micro--dim">
-          <CairnMark className="promise-letter-mark" />
+          <KnotMark className="promise-letter-mark" />
           Written for {firstName(data.receiver)} · 11.02
         </p>
       </div>
