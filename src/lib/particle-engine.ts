@@ -6,6 +6,7 @@ export type ParticleMode =
   | "halo"
   | "ring"
   | "cocoa"
+  | "teddy"
   | "burst";
 
 export interface HeartStyle {
@@ -21,6 +22,12 @@ export interface RingStyle {
 }
 
 export interface CocoaStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface TeddyStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -137,6 +144,9 @@ export class ParticleEngine {
   private cocoaStyle: CocoaStyle = { centerY: 0.52, scale: 1, alpha: 0.56 };
   private cocoaPoints: HeartPoint[] = [];
 
+  private teddyStyle: TeddyStyle = { centerY: 0.46, scale: 1, alpha: 0.82 };
+  private teddyPoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -195,6 +205,10 @@ export class ParticleEngine {
 
   private get cocoaBase(): number {
     return this.isSmall ? 1040 : 1180;
+  }
+
+  private get teddyBase(): number {
+    return this.isSmall ? 1080 : 1240;
   }
 
   private get initialsBase(): number {
@@ -288,6 +302,7 @@ export class ParticleEngine {
     this.buildHeartPoints();
     this.buildRingPoints();
     this.buildCocoaPoints();
+    this.buildTeddyPoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -315,6 +330,9 @@ export class ParticleEngine {
         break;
       case "cocoa":
         base = lerp(this.ambientBase, this.cocoaBase, this.formation);
+        break;
+      case "teddy":
+        base = this.teddyBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -432,6 +450,14 @@ export class ParticleEngine {
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
     return this.cocoaPoints[mapped];
+  }
+
+  private teddyPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.teddyPoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.teddyPoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -579,6 +605,113 @@ export class ParticleEngine {
     this.cocoaPoints = points;
   }
 
+  /*
+   * Teddy constellation — a sitting plush companion drawn in warm dust.
+   * A field of points fills the head, ears, body, arms and feet with a rim-
+   * weighted density so the silhouette reads as a keepsake; a denser, brighter
+   * heart burns at the chest. Local design space is 320 × 340 units.
+   */
+  private buildTeddyPoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.teddyBase;
+    const unit = Math.min(this.w * 0.72, this.h * 0.52) * this.teddyStyle.scale;
+    const s = unit / 340;
+    const cx = this.w / 2;
+    const cy = this.h * this.teddyStyle.centerY;
+    const originX = 160;
+    const originY = 185;
+
+    type Blob = {
+      x: number;
+      y: number;
+      rx: number;
+      ry: number;
+      rot: number;
+      w: number;
+    };
+
+    const blobs: Blob[] = [
+      { x: 88, y: 76, rx: 34, ry: 34, rot: 0, w: 0.5 },
+      { x: 232, y: 76, rx: 34, ry: 34, rot: 0, w: 0.5 },
+      { x: 58, y: 250, rx: 33, ry: 64, rot: -0.18, w: 0.6 },
+      { x: 262, y: 250, rx: 33, ry: 64, rot: 0.18, w: 0.6 },
+      { x: 114, y: 314, rx: 46, ry: 41, rot: -0.1, w: 0.5 },
+      { x: 206, y: 314, rx: 46, ry: 41, rot: 0.1, w: 0.5 },
+      { x: 160, y: 244, rx: 97, ry: 103, rot: 0, w: 1.15 },
+      { x: 160, y: 118, rx: 78, ry: 70, rot: 0, w: 1.1 },
+    ];
+
+    const totalWeight = blobs.reduce((sum, blob) => sum + blob.w, 0);
+    const heartCount = Math.round(count * 0.2);
+    const bodyCount = count - heartCount;
+    const points: HeartPoint[] = new Array(count);
+
+    const place = (lx: number, ly: number) => ({
+      x: cx + (lx - originX) * s,
+      y: cy + (ly - originY) * s,
+    });
+
+    for (let i = 0; i < bodyCount; i += 1) {
+      const target = hash(i * 1.61 + 4.7) * totalWeight;
+      let blob = blobs[blobs.length - 1];
+      // Deterministic weighted pick.
+      let acc = 0;
+      for (let b = 0; b < blobs.length; b += 1) {
+        acc += blobs[b].w;
+        if (target <= acc || b === blobs.length - 1) {
+          blob = blobs[b];
+          break;
+        }
+      }
+
+      const rim = hash(i * 2.27 + 1.9) < 0.52;
+      const rad = rim
+        ? 0.9 + hash(i * 3.13 + 2.6) * 0.1
+        : Math.sqrt(hash(i * 4.31 + 5.9)) * 0.82;
+      const angle = hash(i * 5.53 + 7.1) * TAU;
+      const ex = Math.cos(angle) * rad * blob.rx;
+      const ey = Math.sin(angle) * rad * blob.ry;
+      const cos = Math.cos(blob.rot);
+      const sin = Math.sin(blob.rot);
+      const lx = blob.x + ex * cos - ey * sin;
+      const ly = blob.y + ex * sin + ey * cos;
+      const pt = place(lx, ly);
+      points[i] = {
+        x: pt.x,
+        y: pt.y,
+        alpha: rim
+          ? 0.72 + hash(i + 2.4) * 0.28
+          : 0.46 + hash(i + 6.1) * 0.4,
+      };
+    }
+
+    // The chest heart — denser and brighter, so it always catches the eye.
+    for (let k = 0; k < heartCount; k += 1) {
+      const t = hash(k * 2.71 + 3.3) * TAU;
+      const fill = Math.sqrt(hash(k * 4.17 + 8.2));
+      const hx =
+        16 * Math.sin(t) * Math.sin(t) * Math.sin(t);
+      const hy = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      const scale = 42 * fill;
+      const lx = 160 + (hx / 16) * scale;
+      const ly = 238 + (hy / 17) * scale * 0.9 + 10;
+      const pt = place(lx, ly);
+      points[bodyCount + k] = {
+        x: pt.x,
+        y: pt.y,
+        alpha: 0.92 + hash(k + 1.3) * 0.2,
+      };
+    }
+
+    this.teddyPoints = points;
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -702,6 +835,12 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "cocoa") this.renderStatic();
   }
 
+  setTeddyStyle(style: Partial<TeddyStyle>): void {
+    this.teddyStyle = { ...this.teddyStyle, ...style };
+    this.buildTeddyPoints();
+    if (this.reduced && this.mode === "teddy") this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
     if (this.reduced && (this.mode === "gather" || this.mode === "halo" || this.mode === "cocoa")) {
@@ -727,6 +866,9 @@ export class ParticleEngine {
     } else if (mode === "gather") {
       this.heartStyle = { centerY: 0.47, scale: 0.66, alpha: 0.44 };
       this.buildHeartPoints();
+    }
+    if (mode === "teddy") {
+      this.buildTeddyPoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -890,6 +1032,19 @@ export class ParticleEngine {
                   ) * breath;
               }
             }
+          } else if (mode === "teddy") {
+            if (i < active) {
+              const tp = this.teddyPointAt(i, active);
+              if (tp) {
+                p.tx = tp.x + Math.sin(timeSeconds * 0.52 + p.phase) * 1.3;
+                p.ty = tp.y + Math.cos(timeSeconds * 0.47 + p.phase) * 1.3;
+                p.pull = 0.05;
+                const heartbeat = 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(timeSeconds * 2.1 + p.phase * 0.4));
+                const shimmer =
+                  0.76 + 0.24 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * shimmer * heartbeat;
+              }
+            }
           } else if (mode === "ring") {
             if (i < active) {
               const rp = this.ringPointAt(i, active);
@@ -1009,6 +1164,13 @@ export class ParticleEngine {
           y = ip.y;
           alpha = p.baseAlpha * (this.initialsStyle.alpha ?? 0.22) * 0.95;
         }
+      } else if (mode === "teddy") {
+        const tp = this.teddyPointAt(i, active);
+        if (tp) {
+          x = tp.x;
+          y = tp.y;
+          alpha = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * 0.94;
+        }
       }
 
       const drawSize = p.size * 4.4;
@@ -1026,6 +1188,7 @@ export class ParticleEngine {
     this.heartPoints = [];
     this.ringPoints = [];
     this.cocoaPoints = [];
+    this.teddyPoints = [];
     this.initialsPoints = [];
   }
 }

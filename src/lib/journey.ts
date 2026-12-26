@@ -13,7 +13,7 @@ export const DAYS: DayInfo[] = [
   { day: 1, number: "01", name: "Rose", date: "07 February", chapter: "Gather", built: true },
   { day: 2, number: "02", name: "Propose", date: "08 February", chapter: "Ask", built: true },
   { day: 3, number: "03", name: "Chocolate", date: "09 February", chapter: "Savour", built: true },
-  { day: 4, number: "04", name: "Teddy", date: "10 February", chapter: "Hold", built: false },
+  { day: 4, number: "04", name: "Teddy", date: "10 February", chapter: "Hold", built: true },
   { day: 5, number: "05", name: "Promise", date: "11 February", chapter: "Keep", built: false },
   { day: 6, number: "06", name: "Hug", date: "12 February", chapter: "Stay", built: false },
   { day: 7, number: "07", name: "Kiss", date: "13 February", chapter: "Near", built: false },
@@ -23,6 +23,7 @@ export const DAYS: DayInfo[] = [
 export const ROSE_DAY = DAYS[0];
 export const PROPOSE_DAY = DAYS[1];
 export const CHOCOLATE_DAY = DAYS[2];
+export const TEDDY_DAY = DAYS[3];
 
 export interface JourneyData {
   giver: string;

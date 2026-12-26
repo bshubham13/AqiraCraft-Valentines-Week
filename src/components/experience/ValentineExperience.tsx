@@ -11,6 +11,8 @@ import ProposeGate from "./ProposeGate";
 import ProposeJourney from "./ProposeJourney";
 import RoseJourney from "./RoseJourney";
 import SealedGate from "./SealedGate";
+import TeddyGate from "./TeddyGate";
+import TeddyJourney from "./TeddyJourney";
 import { FutureDay, SealedDayOverlay } from "./SealedFuture";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SAMPLE_JOURNEY, dayInfo } from "@/lib/journey";
@@ -300,6 +302,14 @@ export default function ValentineExperience() {
             reduced={motionMode === "reduced"}
             onOpen={handleGateOpen}
           />
+        ) : currentDay === 4 ? (
+          <TeddyGate
+            key={`teddy-gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}`}
+            data={data}
+            engineRef={engineRef}
+            reduced={motionMode === "reduced"}
+            onOpen={handleGateOpen}
+          />
         ) : (
           <SealedGate
             key={`gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}-${currentDay}`}
@@ -344,6 +354,15 @@ export default function ValentineExperience() {
           ) : null}
           {currentDay === 3 ? (
             <ChocolateJourney
+              data={data}
+              engineRef={engineRef}
+              motionMode={motionMode}
+              onReplay={handleReplay}
+              onCompose={handleCompose}
+            />
+          ) : null}
+          {currentDay === 4 ? (
+            <TeddyJourney
               data={data}
               engineRef={engineRef}
               motionMode={motionMode}
