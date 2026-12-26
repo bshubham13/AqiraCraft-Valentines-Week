@@ -5,6 +5,7 @@ export type ParticleMode =
   | "initials"
   | "halo"
   | "ring"
+  | "cocoa"
   | "burst";
 
 export interface HeartStyle {
@@ -14,6 +15,12 @@ export interface HeartStyle {
 }
 
 export interface RingStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface CocoaStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -127,6 +134,9 @@ export class ParticleEngine {
   private ringStyle: RingStyle = { centerY: 0.335, scale: 1.07, alpha: 0.95 };
   private ringPoints: HeartPoint[] = [];
 
+  private cocoaStyle: CocoaStyle = { centerY: 0.52, scale: 1, alpha: 0.56 };
+  private cocoaPoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -183,8 +193,12 @@ export class ParticleEngine {
     return this.isSmall ? 1100 : 1280;
   }
 
+  private get cocoaBase(): number {
+    return this.isSmall ? 1040 : 1180;
+  }
+
   private get initialsBase(): number {
-    return this.isSmall ? 420 : 520;
+    return this.isSmall ? 980 : 1120;
   }
 
   private get burstBase(): number {
@@ -273,6 +287,7 @@ export class ParticleEngine {
 
     this.buildHeartPoints();
     this.buildRingPoints();
+    this.buildCocoaPoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -298,8 +313,11 @@ export class ParticleEngine {
       case "ring":
         base = this.ringBase;
         break;
+      case "cocoa":
+        base = lerp(this.ambientBase, this.cocoaBase, this.formation);
+        break;
       case "initials":
-        base = Math.min(this.initialsBase, Math.max(120, this.initialsPoints.length));
+        base = this.initialsBase;
         break;
       case "burst":
         base = this.burstBase;
@@ -408,6 +426,22 @@ export class ParticleEngine {
     return this.ringPoints[mapped];
   }
 
+  private cocoaPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.cocoaPoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.cocoaPoints[mapped];
+  }
+
+  private initialsPointAt(index: number, active: number): Point | undefined {
+    const len = this.initialsPoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.initialsPoints[mapped];
+  }
+
   /*
    * Ring and halo formations. Local design space is 250 units tall: a circular
    * solitaire band with a brilliant-cut stone for the finale, or a thin luminous
@@ -509,6 +543,42 @@ export class ParticleEngine {
     this.ringPoints = points;
   }
 
+  /*
+   * Cocoa swirl — two tempered-spiral arms of cocoa dust and gold, used behind
+   * the breaking chocolate sphere. Local design space is 250 units tall.
+   */
+  private buildCocoaPoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.cocoaBase;
+    const unit = Math.min(this.w * 0.86, this.h * 0.6) * this.cocoaStyle.scale;
+    const s = unit / 250;
+    const cx = this.w / 2;
+    const cy = this.h * this.cocoaStyle.centerY;
+    const points: HeartPoint[] = [];
+    const perArm = Math.ceil(count / 2);
+    const TURNS = Math.PI * 2.55;
+
+    for (let k = 0; k < count; k += 1) {
+      const arm = k % 2;
+      const local = Math.floor(k / 2);
+      const t = (local + 0.5) / Math.max(1, perArm);
+      const radius = 24 + 112 * Math.pow(t, 0.92);
+      const angle = arm * Math.PI + t * TURNS;
+      const jitter = 2.6 * (0.4 + hash(k * 2.17 + 1.4) * 0.6);
+      const lx = Math.cos(angle) * radius + (hash(k * 3.71 + 2.2) - 0.5) * jitter;
+      const ly = Math.sin(angle) * radius + (hash(k * 5.33 + 4.6) - 0.5) * jitter;
+      points.push({
+        x: cx + lx * s,
+        y: cy + ly * s,
+        alpha:
+          (0.42 + 0.58 * t) * (0.74 + hash(k * 4.61 + 3.3) * 0.26),
+      });
+    }
+
+    this.cocoaPoints = points;
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -535,7 +605,7 @@ export class ParticleEngine {
     octx.fillText(text, width / 2, height / 2 + fontSize * 0.04);
 
     const image = octx.getImageData(0, 0, width, height).data;
-    const step = 4;
+    const step = 3;
     const raw: Point[] = [];
     let minX = width;
     let maxX = 0;
@@ -626,9 +696,15 @@ export class ParticleEngine {
     if (this.reduced && (this.mode === "ring" || this.mode === "halo")) this.renderStatic();
   }
 
+  setCocoaStyle(style: Partial<CocoaStyle>): void {
+    this.cocoaStyle = { ...this.cocoaStyle, ...style };
+    this.buildCocoaPoints();
+    if (this.reduced && this.mode === "cocoa") this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
-    if (this.reduced && (this.mode === "gather" || this.mode === "halo")) {
+    if (this.reduced && (this.mode === "gather" || this.mode === "halo" || this.mode === "cocoa")) {
       this.renderStatic();
     }
   }
@@ -797,6 +873,23 @@ export class ParticleEngine {
                 ) * breath;
               }
             }
+          } else if (mode === "cocoa") {
+            if (i < active) {
+              const cp = this.cocoaPointAt(i, active);
+              if (cp) {
+                const form = this.formation;
+                p.tx = lerp(ambient.x, cp.x + Math.sin(timeSeconds * 0.72 + p.phase) * 1.6, form);
+                p.ty = lerp(ambient.y, cp.y + Math.cos(timeSeconds * 0.64 + p.phase) * 1.6, form);
+                p.pull = 0.03 + form * 0.027;
+                const breath = 0.82 + 0.18 * Math.sin(timeSeconds * p.twSpeed * 0.76 + p.phase);
+                desired =
+                  lerp(
+                    p.baseAlpha * 0.68,
+                    p.baseAlpha * this.cocoaStyle.alpha * cp.alpha,
+                    form,
+                  ) * breath;
+              }
+            }
           } else if (mode === "ring") {
             if (i < active) {
               const rp = this.ringPointAt(i, active);
@@ -811,12 +904,14 @@ export class ParticleEngine {
             }
           } else if (mode === "initials") {
             if (i < active && hasInitials) {
-              const ip = initialsPoints[i % initialsPoints.length];
-              p.tx = ip.x + Math.sin(timeSeconds * 0.55 + p.phase) * 1.2 + (p.seed - 0.5) * 2;
-              p.ty = ip.y + Math.cos(timeSeconds * 0.48 + p.phase) * 1.2 + (p.seed2 - 0.5) * 2;
-              p.pull = 0.055;
-              const glow = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
-              desired = p.baseAlpha * initialsAlpha * glow;
+              const ip = this.initialsPointAt(i, active);
+              if (ip) {
+                p.tx = ip.x + Math.sin(timeSeconds * 0.55 + p.phase) * 1.2 + (p.seed - 0.5) * 2;
+                p.ty = ip.y + Math.cos(timeSeconds * 0.48 + p.phase) * 1.2 + (p.seed2 - 0.5) * 2;
+                p.pull = 0.055;
+                const glow = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * initialsAlpha * glow;
+              }
             }
           }
 
@@ -868,7 +963,6 @@ export class ParticleEngine {
     const mode = this.mode === "burst" ? this.returnMode : this.mode;
     const active = this.activeCount(mode);
     const heartPoints = this.heartPoints;
-    const initialsPoints = this.initialsPoints;
     const form = mode === "gather" ? Math.max(this.formation, 0.92) : 0;
 
     for (let i = 0; i < active && i < this.particles.length; i += 1) {
@@ -896,11 +990,25 @@ export class ParticleEngine {
           y = rp.y;
           alpha = p.baseAlpha * this.ringStyle.alpha * rp.alpha * 0.92;
         }
-      } else if (mode === "initials" && initialsPoints.length > 0) {
-        const ip = initialsPoints[i % initialsPoints.length];
-        x = ip.x;
-        y = ip.y;
-        alpha = p.baseAlpha * (this.initialsStyle.alpha ?? 0.22) * 0.95;
+      } else if (mode === "cocoa") {
+        const cp = this.cocoaPointAt(i, active);
+        if (cp) {
+          const cocoaForm = Math.max(this.formation, 0.92);
+          x = lerp(x, cp.x, cocoaForm);
+          y = lerp(y, cp.y, cocoaForm);
+          alpha = lerp(
+            p.baseAlpha * 0.55,
+            p.baseAlpha * this.cocoaStyle.alpha * cp.alpha,
+            cocoaForm,
+          );
+        }
+      } else if (mode === "initials") {
+        const ip = this.initialsPointAt(i, active);
+        if (ip) {
+          x = ip.x;
+          y = ip.y;
+          alpha = p.baseAlpha * (this.initialsStyle.alpha ?? 0.22) * 0.95;
+        }
       }
 
       const drawSize = p.size * 4.4;
@@ -917,6 +1025,7 @@ export class ParticleEngine {
     this.particles = [];
     this.heartPoints = [];
     this.ringPoints = [];
+    this.cocoaPoints = [];
     this.initialsPoints = [];
   }
 }

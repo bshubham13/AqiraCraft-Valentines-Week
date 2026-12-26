@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import Chrome from "./Chrome";
+import ChocolateGate from "./ChocolateGate";
+import ChocolateJourney from "./ChocolateJourney";
 import Composer from "./Composer";
 import ParticleCanvas from "./ParticleCanvas";
 import ProposeGate from "./ProposeGate";
@@ -290,6 +292,14 @@ export default function ValentineExperience() {
             reduced={motionMode === "reduced"}
             onOpen={handleGateOpen}
           />
+        ) : currentDay === 3 ? (
+          <ChocolateGate
+            key={`chocolate-gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}`}
+            data={data}
+            engineRef={engineRef}
+            reduced={motionMode === "reduced"}
+            onOpen={handleGateOpen}
+          />
         ) : (
           <SealedGate
             key={`gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}-${currentDay}`}
@@ -325,6 +335,15 @@ export default function ValentineExperience() {
           ) : null}
           {currentDay === 2 ? (
             <ProposeJourney
+              data={data}
+              engineRef={engineRef}
+              motionMode={motionMode}
+              onReplay={handleReplay}
+              onCompose={handleCompose}
+            />
+          ) : null}
+          {currentDay === 3 ? (
+            <ChocolateJourney
               data={data}
               engineRef={engineRef}
               motionMode={motionMode}
