@@ -1,35 +1,30 @@
 import type { NextConfig } from "next";
 
+const isGitHubPages = process.env.GITHUB_ACTIONS === "true";
+
 const nextConfig: NextConfig = {
+  output: "export",
+  basePath: isGitHubPages ? "/AqiraCraft-Valentines-Week" : "",
+  assetPrefix: isGitHubPages ? "/AqiraCraft-Valentines-Week/" : undefined,
+  trailingSlash: true,
   reactCompiler: true,
-  cacheComponents:false,
+  cacheComponents: false,
   devIndicators: false,
   images: {
-    unoptimized: process.env.NODE_ENV === 'development',
+    unoptimized: true,
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-      {
-        protocol: 'http',
-        hostname: '**',
-      },
+      { protocol: "https", hostname: "**" },
+      { protocol: "http", hostname: "**" },
     ],
   },
-  // removing this will lead to preview issues within ideavo iframe.
-  allowedDevOrigins: ['**.app', '**.dev', '**.ai'],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  allowedDevOrigins: ["**.app", "**.dev", "**.ai"],
+  typescript: { ignoreBuildErrors: true },
+  eslint: { ignoreDuringBuilds: true },
   turbopack: {
     rules: {
       "*.{jsx,tsx}": {
-        condition: { not: 'foreign' },
-        loaders: [require.resolve('@ideavo/webpack-tagger')],
+        condition: { not: "foreign" },
+        loaders: [require.resolve("@ideavo/webpack-tagger")],
       },
     },
   },
