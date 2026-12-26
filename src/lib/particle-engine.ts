@@ -7,6 +7,7 @@ export type ParticleMode =
   | "ring"
   | "cocoa"
   | "teddy"
+  | "cairn"
   | "burst";
 
 export interface HeartStyle {
@@ -28,6 +29,12 @@ export interface CocoaStyle {
 }
 
 export interface TeddyStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface CairnStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -147,6 +154,9 @@ export class ParticleEngine {
   private teddyStyle: TeddyStyle = { centerY: 0.46, scale: 1, alpha: 0.82 };
   private teddyPoints: HeartPoint[] = [];
 
+  private cairnStyle: CairnStyle = { centerY: 0.48, scale: 1.08, alpha: 0.86 };
+  private cairnPoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -209,6 +219,10 @@ export class ParticleEngine {
 
   private get teddyBase(): number {
     return this.isSmall ? 1080 : 1240;
+  }
+
+  private get cairnBase(): number {
+    return this.isSmall ? 1040 : 1180;
   }
 
   private get initialsBase(): number {
@@ -303,6 +317,7 @@ export class ParticleEngine {
     this.buildRingPoints();
     this.buildCocoaPoints();
     this.buildTeddyPoints();
+    this.buildCairnPoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -333,6 +348,9 @@ export class ParticleEngine {
         break;
       case "teddy":
         base = this.teddyBase;
+        break;
+      case "cairn":
+        base = this.cairnBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -458,6 +476,14 @@ export class ParticleEngine {
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
     return this.teddyPoints[mapped];
+  }
+
+  private cairnPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.cairnPoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.cairnPoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -712,6 +738,81 @@ export class ParticleEngine {
     this.teddyPoints = points;
   }
 
+  /*
+   * Cairn constellation — five stones stacked into a steady monument, with a
+   * single gold spark held above the top stone. Rim-weighted density keeps each
+   * stone's edge legible so the stack reads as weight, not a blob; the spark is
+   * a small, bright cluster that flickers like a kept flame. Local design space
+   * is 300 × 360 units, anchoring the base at the style's centerY.
+   */
+  private buildCairnPoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.cairnBase;
+    const unit = Math.min(this.w * 0.66, this.h * 0.5) * this.cairnStyle.scale;
+    const s = unit / 360;
+    const cx = this.w / 2;
+    const cy = this.h * this.cairnStyle.centerY;
+    const originY = 150;
+
+    type Stone = { y: number; rx: number; ry: number; w: number };
+    const stones: Stone[] = [
+      { y: 150, rx: 116, ry: 34, w: 1.3 },
+      { y: 100, rx: 98, ry: 30, w: 1.08 },
+      { y: 56, rx: 80, ry: 26, w: 0.92 },
+      { y: 18, rx: 60, ry: 21, w: 0.74 },
+      { y: -16, rx: 40, ry: 15, w: 0.56 },
+    ];
+    const totalWeight = stones.reduce((sum, stone) => sum + stone.w, 0);
+    const sparkCount = Math.round(count * 0.08);
+    const stoneCount = count - sparkCount;
+    const points: HeartPoint[] = new Array(count);
+
+    for (let i = 0; i < stoneCount; i += 1) {
+      const target = hash(i * 1.61 + 3.1) * totalWeight;
+      let stone = stones[stones.length - 1];
+      let acc = 0;
+      for (let b = 0; b < stones.length; b += 1) {
+        acc += stones[b].w;
+        if (target <= acc || b === stones.length - 1) {
+          stone = stones[b];
+          break;
+        }
+      }
+
+      const rim = hash(i * 2.27 + 4.9) < 0.5;
+      const rad = rim
+        ? 0.88 + hash(i * 3.13 + 1.6) * 0.12
+        : Math.sqrt(hash(i * 4.31 + 7.9)) * 0.78;
+      const angle = hash(i * 5.53 + 2.1) * TAU;
+      const ex = Math.cos(angle) * rad * stone.rx;
+      const ey = Math.sin(angle) * rad * stone.ry;
+      points[i] = {
+        x: cx + ex * s,
+        y: cy + (stone.y + ey - originY) * s,
+        alpha: rim
+          ? 0.74 + hash(i + 3.4) * 0.26
+          : 0.48 + hash(i + 6.2) * 0.38,
+      };
+    }
+
+    /* The kept flame — a slim, bright spark above the top stone. */
+    const topEdge = -16 - 15;
+    for (let k = 0; k < sparkCount; k += 1) {
+      const t = (k + 0.5) / Math.max(1, sparkCount);
+      const flick = hash(k * 2.71 + 1.2);
+      const sy = topEdge - 16 - t * 52 - flick * 8;
+      const sx = (flick - 0.5) * 12 * (1 - t * 0.6);
+      points[stoneCount + k] = {
+        x: cx + sx * s,
+        y: cy + (sy - originY) * s,
+        alpha: 0.92 + hash(k + 1.3) * 0.2,
+      };
+    }
+
+    this.cairnPoints = points;
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -841,6 +942,12 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "teddy") this.renderStatic();
   }
 
+  setCairnStyle(style: Partial<CairnStyle>): void {
+    this.cairnStyle = { ...this.cairnStyle, ...style };
+    this.buildCairnPoints();
+    if (this.reduced && this.mode === "cairn") this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
     if (this.reduced && (this.mode === "gather" || this.mode === "halo" || this.mode === "cocoa")) {
@@ -869,6 +976,9 @@ export class ParticleEngine {
     }
     if (mode === "teddy") {
       this.buildTeddyPoints();
+    }
+    if (mode === "cairn") {
+      this.buildCairnPoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -1045,6 +1155,19 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * shimmer * heartbeat;
               }
             }
+          } else if (mode === "cairn") {
+            if (i < active) {
+              const sp = this.cairnPointAt(i, active);
+              if (sp) {
+                p.tx = sp.x + Math.sin(timeSeconds * 0.4 + p.phase) * 0.9;
+                p.ty = sp.y + Math.cos(timeSeconds * 0.35 + p.phase) * 0.9;
+                p.pull = 0.05;
+                const settle = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(timeSeconds * 0.85 + p.phase * 0.5));
+                const shimmer =
+                  0.76 + 0.24 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.cairnStyle.alpha * sp.alpha * shimmer * settle;
+              }
+            }
           } else if (mode === "ring") {
             if (i < active) {
               const rp = this.ringPointAt(i, active);
@@ -1171,6 +1294,13 @@ export class ParticleEngine {
           y = tp.y;
           alpha = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * 0.94;
         }
+      } else if (mode === "cairn") {
+        const sp = this.cairnPointAt(i, active);
+        if (sp) {
+          x = sp.x;
+          y = sp.y;
+          alpha = p.baseAlpha * this.cairnStyle.alpha * sp.alpha * 0.94;
+        }
       }
 
       const drawSize = p.size * 4.4;
@@ -1189,6 +1319,7 @@ export class ParticleEngine {
     this.ringPoints = [];
     this.cocoaPoints = [];
     this.teddyPoints = [];
+    this.cairnPoints = [];
     this.initialsPoints = [];
   }
 }
