@@ -353,6 +353,20 @@ export class ParticleEngine {
     this.heartPoints = points;
   }
 
+  /*
+   * Map a live particle index onto the full heart outline. The active count can
+   * drop below the sampled outline (adaptive halving), so scaling the index keeps
+   * every lobe, the top dip and the bottom point present instead of thinning the
+   * shape into a single half-arc.
+   */
+  private heartPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.heartPoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.min(Math.max(1, active), len);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.heartPoints[mapped];
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -597,13 +611,16 @@ export class ParticleEngine {
               ) * breath;
             }
           } else if (mode === "heart") {
-            if (i < active && hpSafe(heartPoints, i)) {
-              const hp = heartPoints[i];
-              p.tx = hp.x + Math.sin(timeSeconds * 0.72 + p.phase) * 1.5;
-              p.ty = hp.y + Math.cos(timeSeconds * 0.64 + p.phase) * 1.5;
-              p.pull = 0.052;
-              const shimmer = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
-              desired = p.baseAlpha * this.heartStyle.alpha * hp.alpha * shimmer;
+            if (i < active) {
+              const hp = this.heartPointAt(i, active);
+              if (hp) {
+                p.tx = hp.x + Math.sin(timeSeconds * 0.72 + p.phase) * 1.5;
+                p.ty = hp.y + Math.cos(timeSeconds * 0.64 + p.phase) * 1.5;
+                p.pull = 0.052;
+                const shimmer =
+                  0.72 + 0.28 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.heartStyle.alpha * hp.alpha * shimmer;
+              }
             }
           } else if (mode === "initials") {
             if (i < active && hasInitials) {
@@ -669,10 +686,13 @@ export class ParticleEngine {
       let y = p.homeY + (p.seed4 - 0.5) * 18;
       let alpha = p.baseAlpha * 0.55;
 
-      if (mode === "heart" && heartPoints[i]) {
-        x = heartPoints[i].x;
-        y = heartPoints[i].y;
-        alpha = p.baseAlpha * this.heartStyle.alpha * heartPoints[i].alpha * 0.92;
+      if (mode === "heart") {
+        const hp = this.heartPointAt(i, active);
+        if (hp) {
+          x = hp.x;
+          y = hp.y;
+          alpha = p.baseAlpha * this.heartStyle.alpha * hp.alpha * 0.92;
+        }
       } else if (mode === "gather") {
         const hp = heartPoints[i] ?? heartPoints[heartPoints.length - 1];
         x = lerp(x, hp.x, form);
@@ -700,10 +720,6 @@ export class ParticleEngine {
     this.heartPoints = [];
     this.initialsPoints = [];
   }
-}
-
-function hpSafe(points: HeartPoint[], index: number): boolean {
-  return index >= 0 && index < points.length;
 }
 
 /* Ticker glue kept here so the engine and the motion spine share one clock. */
