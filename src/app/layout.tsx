@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "@/styles/art.css";
 import "@/styles/rose-day.css";
 import "@/styles/composer.css";
 

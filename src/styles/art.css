@@ -1,0 +1,263 @@
+/* ── Sealed envelope, wax and petals ─────────────────────── */
+
+.wax-seal {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Envelope — folded paper, kept flat and physical */
+.envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 296;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.env-back,
+.env-pocket,
+.env-flap {
+  position: absolute;
+}
+
+.env-back {
+  inset: 0;
+  z-index: 1;
+  border-radius: 3px;
+  background: linear-gradient(155deg, #1b060d 0%, #350b17 55%, #220710 100%);
+  box-shadow:
+    0 34px 70px rgba(2, 0, 1, 0.62),
+    0 8px 18px rgba(2, 0, 1, 0.5),
+    inset 0 0 0 1px rgba(201, 168, 106, 0.32);
+}
+
+.env-letter {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 10%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  height: 76%;
+  border: 1px solid rgba(201, 168, 106, 0.72);
+  border-radius: 2px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.34), transparent 45%),
+    linear-gradient(165deg, #f1e2cf 0%, #e1ccb0 60%, #cdb494 100%);
+  color: #4a0e1c;
+  opacity: 0;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+  will-change: transform, opacity;
+}
+
+.env-letter-rule {
+  width: 22%;
+  height: 1px;
+  background: rgba(138, 108, 59, 0.72);
+}
+
+.env-letter-mark {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1;
+  color: #6a2537;
+}
+
+.env-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  clip-path: polygon(0 17%, 50% 33%, 100% 17%, 100% 100%, 0 100%);
+  border-radius: 3px;
+  background:
+    radial-gradient(90% 80% at 50% 100%, rgba(108, 26, 46, 0.6) 0%, transparent 66%),
+    linear-gradient(155deg, #501222 0%, #390d1a 46%, #260912 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(243, 230, 216, 0.12),
+    inset 0 -30px 44px rgba(8, 2, 4, 0.36);
+}
+
+.env-seams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.env-address {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 77.8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  padding: 0 14%;
+  text-align: center;
+}
+
+.env-for {
+  font-family: var(--font-sans);
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.88;
+}
+
+.env-address em {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(1.42rem, 6.4vw, 1.95rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.15;
+  color: var(--ivory);
+  text-shadow: 0 1px 0 rgba(8, 2, 4, 0.4);
+}
+
+.env-flap {
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 100%;
+  height: 58%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background:
+    radial-gradient(72% 90% at 50% 0%, rgba(126, 32, 55, 0.68) 0%, transparent 62%),
+    linear-gradient(168deg, #6a1b30 0%, #4c1020 48%, #2b0913 100%);
+  box-shadow: 0 18px 30px rgba(2, 0, 1, 0.36);
+  transform-origin: 50% 0%;
+  transform: translateZ(4px) rotateX(0.001deg);
+  will-change: transform;
+  backface-visibility: visible;
+}
+
+.env-flap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.env-seal {
+  position: absolute;
+  left: 50%;
+  top: 57.4%;
+  z-index: 5;
+  width: 26.5%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 9px 12px rgba(2, 0, 1, 0.46));
+}
+
+.env-seal .seal-art {
+  transition: transform 0.35s var(--ease-soft);
+  will-change: transform, opacity;
+}
+
+/* Petals — three visual depths, CSS moves the lane, GSAP gathers the inner */
+
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petal-lane {
+  position: absolute;
+  top: 0;
+  display: block;
+  opacity: var(--petal-opacity, 0.6);
+  animation: petal-fall var(--fall-duration, 18s) linear var(--fall-delay, 0s) infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.gather-section.is-live .petal-lane {
+  animation-play-state: running;
+}
+
+.petal-gather {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.petal-shape {
+  display: block;
+  width: var(--petal-size, 30px);
+  height: auto;
+}
+
+.petal-lane--d0 {
+  --petal-size: 21px;
+  --petal-opacity: 0.34;
+  z-index: 1;
+}
+
+.petal-lane--d1 {
+  --petal-size: 31px;
+  --petal-opacity: 0.58;
+  z-index: 2;
+}
+
+.petal-lane--d2 {
+  --petal-size: 44px;
+  --petal-opacity: 0.84;
+  z-index: 3;
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -18vh, 0) rotate(var(--rot-start, 0deg));
+  }
+  35% {
+    transform: translate3d(calc(var(--drift-x, 8vw) * 0.45), 30vh, 0)
+      rotate(calc(var(--rot-start, 0deg) + 85deg));
+  }
+  70% {
+    transform: translate3d(calc(var(--drift-x, 8vw) * -0.28 + var(--drift-x, 8vw) * 0.7), 78vh, 0)
+      rotate(calc(var(--rot-start, 0deg) + 195deg));
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 8vw), 122vh, 0) rotate(var(--rot-end, 280deg));
+  }
+}
+
+@media (min-width: 900px) {
+  .petal-lane--d0 {
+    --petal-size: 25px;
+  }
+
+  .petal-lane--d1 {
+    --petal-size: 38px;
+  }
+
+  .petal-lane--d2 {
+    --petal-size: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-lane {
+    animation: none !important;
+  }
+}
+
+[data-motion="reduced"] .petal-lane {
+  animation: none !important;
+}

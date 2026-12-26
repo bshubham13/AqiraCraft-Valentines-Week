@@ -186,6 +186,9 @@ em {
   top: 10px;
   left: 50%;
   z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   transform: translate(-50%, -180%);
   padding: 0.7rem 1.1rem;
   background: var(--ivory);
@@ -369,6 +372,9 @@ em {
 
 .chrome-brand {
   pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-sans);
   font-size: 0.625rem;
   font-weight: 600;
@@ -380,9 +386,8 @@ em {
 .chrome-corner {
   position: absolute;
   left: 50%;
-  top: calc(env(safe-area-inset-top) + 50%);
+  top: calc(29px + env(safe-area-inset-top));
   transform: translate(-50%, -50%);
-  margin-top: 14px;
   font-family: var(--font-sans);
   font-size: 0.5rem;
   font-weight: 500;
@@ -442,8 +447,9 @@ em {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: min(100%, 23rem);
   transform: translateX(-50%);
-  padding: 0 0.35rem;
+  padding: 0 0.2rem;
   pointer-events: auto;
 }
 
@@ -461,14 +467,32 @@ em {
   pointer-events: none;
 }
 
+.experience[data-phase="journey"] .day-rail::before {
+  inset: -34px -80px -24px;
+  background:
+    linear-gradient(
+      to top,
+      rgba(7, 2, 4, 0.94) 0%,
+      rgba(7, 2, 4, 0.72) 46%,
+      rgba(7, 2, 4, 0) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(7, 2, 4, 0.86) 0%,
+      rgba(7, 2, 4, 0.46) 46%,
+      transparent 74%
+    );
+}
+
 .day-btn {
   position: relative;
   display: inline-flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   gap: 0.3rem;
-  width: 40px;
+  min-width: 0;
   height: 46px;
   padding: 0 0 0.42rem;
   font-family: var(--font-sans);
@@ -569,10 +593,6 @@ em {
   .chrome-brand {
     letter-spacing: 0.24em;
   }
-
-  .day-btn {
-    width: 36px;
-  }
 }
 
 @media (min-width: 900px) {
@@ -587,6 +607,7 @@ em {
   }
 
   .chrome-corner {
+    top: calc(35px + env(safe-area-inset-top));
     font-size: 0.54rem;
     letter-spacing: 0.26em;
   }
