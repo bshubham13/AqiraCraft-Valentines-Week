@@ -7,7 +7,7 @@ export type ParticleMode =
   | "ring"
   | "cocoa"
   | "teddy"
-  | "knot"
+  | "seal"
   | "burst";
 
 export interface HeartStyle {
@@ -34,7 +34,7 @@ export interface TeddyStyle {
   alpha: number;
 }
 
-export interface KnotStyle {
+export interface SealStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -154,8 +154,8 @@ export class ParticleEngine {
   private teddyStyle: TeddyStyle = { centerY: 0.46, scale: 1, alpha: 0.82 };
   private teddyPoints: HeartPoint[] = [];
 
-  private knotStyle: KnotStyle = { centerY: 0.44, scale: 1.06, alpha: 0.9 };
-  private knotPoints: HeartPoint[] = [];
+  private sealStyle: SealStyle = { centerY: 0.44, scale: 1.06, alpha: 0.9 };
+  private sealPoints: HeartPoint[] = [];
 
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
@@ -221,7 +221,7 @@ export class ParticleEngine {
     return this.isSmall ? 1080 : 1240;
   }
 
-  private get knotBase(): number {
+  private get sealBase(): number {
     return this.isSmall ? 1040 : 1180;
   }
 
@@ -317,7 +317,7 @@ export class ParticleEngine {
     this.buildRingPoints();
     this.buildCocoaPoints();
     this.buildTeddyPoints();
-    this.buildKnotPoints();
+    this.buildSealPoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -349,8 +349,8 @@ export class ParticleEngine {
       case "teddy":
         base = this.teddyBase;
         break;
-      case "knot":
-        base = this.knotBase;
+      case "seal":
+        base = this.sealBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -478,12 +478,12 @@ export class ParticleEngine {
     return this.teddyPoints[mapped];
   }
 
-  private knotPointAt(index: number, active: number): HeartPoint | undefined {
-    const len = this.knotPoints.length;
+  private sealPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.sealPoints.length;
     if (len === 0) return undefined;
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
-    return this.knotPoints[mapped];
+    return this.sealPoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -739,69 +739,73 @@ export class ParticleEngine {
   }
 
   /*
-   * Knot constellation — two strands of light that braid into one unbroken
-   * figure-of-eight, the vow that has no loose end. The ribbon is sampled along
-   * a Gerono lemniscate with a soft thickness, a fainter inner echo, and a
-   * denser, brighter seal where the strands cross at the heart. Local design
-   * space is 300 × 300 units, centred at the style's centerY.
+   * Seal constellation — a pressed medallion of warm wax seen from above: a
+   * lobed bright rim, a filled body that deepens inward, a concentric
+   * impression ring, and a small lit boss at the centre where the initials sit.
+   * Local design space is 300 × 300 units, centred at the style's centerY.
    */
-  private buildKnotPoints(): void {
+  private buildSealPoints(): void {
     if (this.w < 2 || this.h < 2) return;
 
-    const count = this.knotBase;
-    const unit = Math.min(this.w * 0.82, this.h * 0.44) * this.knotStyle.scale;
+    const count = this.sealBase;
+    const unit = Math.min(this.w * 0.82, this.h * 0.5) * this.sealStyle.scale;
     const s = unit / 300;
     const cx = this.w / 2;
-    const cy = this.h * this.knotStyle.centerY;
+    const cy = this.h * this.sealStyle.centerY;
     const points: HeartPoint[] = new Array(count);
 
-    const primary = Math.round(count * 0.68);
-    const echo = Math.round(count * 0.22);
-    const seal = count - primary - echo;
+    const rim = Math.round(count * 0.3);
+    const ring = Math.round(count * 0.16);
+    const core = Math.round(count * 0.12);
+    const fill = count - rim - ring - core;
 
-    /* The main ribbon — a figure-of-eight, softly thick so it reads as cord. */
-    for (let i = 0; i < primary; i += 1) {
-      const t = (i / primary) * TAU;
-      const lx = Math.sin(t) * 150;
-      const ly = Math.sin(t) * Math.cos(t) * 150;
-      const band = (hash(i * 3.11 + 1.7) - 0.5) * 9;
-      const nx = Math.cos(t) * 150;
-      const ny = (Math.cos(t) * Math.cos(t) - Math.sin(t) * Math.sin(t)) * 150;
-      const len = Math.max(1, Math.hypot(nx, ny));
-      const px = lx + (nx / len) * band;
-      const py = ly + (ny / len) * band;
-      const heart = Math.max(0, 1 - Math.hypot(lx, ly) / 78);
+    /* The lobed outer rim, bright against the dark. */
+    for (let i = 0; i < rim; i += 1) {
+      const t = (i / rim) * TAU;
+      const lobe = 1 + Math.sin(t * 18 + 0.4) * 0.055 + Math.sin(t * 7 - 0.8) * 0.03;
+      const rad = 145 * lobe + (hash(i * 1.7 + 0.3) - 0.5) * 3.4;
       points[i] = {
-        x: cx + px * s,
-        y: cy + py * s,
-        alpha: 0.76 + hash(i + 2.3) * 0.24 + heart * 0.22,
+        x: cx + Math.cos(t) * rad * s,
+        y: cy + Math.sin(t) * rad * s,
+        alpha: 0.8 + hash(i + 2.1) * 0.2,
       };
     }
 
-    /* A fainter inner echo, tracing the same knot a breath smaller. */
-    for (let k = 0; k < echo; k += 1) {
-      const t = (k / Math.max(1, echo)) * TAU;
-      const lx = Math.sin(t) * 118;
-      const ly = Math.sin(t) * Math.cos(t) * 118;
-      points[primary + k] = {
-        x: cx + lx * s,
-        y: cy + ly * s,
-        alpha: 0.34 + hash(k + 5.1) * 0.22,
-      };
-    }
-
-    /* The seal — a bright, dense little heart where the strands cross. */
-    for (let j = 0; j < seal; j += 1) {
-      const rad = Math.sqrt(hash(j * 4.37 + 2.9)) * 30;
-      const angle = hash(j * 5.71 + 1.3) * TAU;
-      points[primary + echo + j] = {
+    /* The filled body — denser and brighter toward the rim. */
+    for (let k = 0; k < fill; k += 1) {
+      const u = hash(k * 3.11 + 1.1);
+      const rad = Math.sqrt(u) * 138;
+      const angle = hash(k * 4.73 + 2.2) * TAU;
+      points[rim + k] = {
         x: cx + Math.cos(angle) * rad * s,
-        y: cy + Math.sin(angle) * rad * 0.7 * s,
-        alpha: 0.9 + hash(j + 3.3) * 0.2,
+        y: cy + Math.sin(angle) * rad * s,
+        alpha: 0.38 + (rad / 138) * 0.36 + hash(k + 5.7) * 0.12,
       };
     }
 
-    this.knotPoints = points;
+    /* The concentric impression ring left by the die. */
+    for (let j = 0; j < ring; j += 1) {
+      const t = (j / Math.max(1, ring)) * TAU;
+      const rad = 92 + Math.sin(t * 12 + 0.6) * 1.8;
+      points[rim + fill + j] = {
+        x: cx + Math.cos(t) * rad * s,
+        y: cy + Math.sin(t) * rad * s,
+        alpha: 0.68 + hash(j + 4.3) * 0.24,
+      };
+    }
+
+    /* The lit boss at the centre, where the initials catch the light. */
+    for (let m = 0; m < core; m += 1) {
+      const rad = Math.sqrt(hash(m * 4.37 + 2.9)) * 28;
+      const angle = hash(m * 5.71 + 1.3) * TAU;
+      points[rim + fill + ring + m] = {
+        x: cx + Math.cos(angle) * rad * s,
+        y: cy + Math.sin(angle) * rad * s,
+        alpha: 0.9 + hash(m + 3.3) * 0.2,
+      };
+    }
+
+    this.sealPoints = points;
   }
 
   private buildInitialsPoints(): void {
@@ -933,10 +937,10 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "teddy") this.renderStatic();
   }
 
-  setKnotStyle(style: Partial<KnotStyle>): void {
-    this.knotStyle = { ...this.knotStyle, ...style };
-    this.buildKnotPoints();
-    if (this.reduced && this.mode === "knot") this.renderStatic();
+  setSealStyle(style: Partial<SealStyle>): void {
+    this.sealStyle = { ...this.sealStyle, ...style };
+    this.buildSealPoints();
+    if (this.reduced && this.mode === "seal") this.renderStatic();
   }
 
   setFormation(value: number): void {
@@ -968,8 +972,8 @@ export class ParticleEngine {
     if (mode === "teddy") {
       this.buildTeddyPoints();
     }
-    if (mode === "knot") {
-      this.buildKnotPoints();
+    if (mode === "seal") {
+      this.buildSealPoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -1146,9 +1150,9 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * shimmer * heartbeat;
               }
             }
-          } else if (mode === "knot") {
+          } else if (mode === "seal") {
             if (i < active) {
-              const sp = this.knotPointAt(i, active);
+              const sp = this.sealPointAt(i, active);
               if (sp) {
                 p.tx = sp.x + Math.sin(timeSeconds * 0.4 + p.phase) * 0.9;
                 p.ty = sp.y + Math.cos(timeSeconds * 0.35 + p.phase) * 0.9;
@@ -1156,7 +1160,7 @@ export class ParticleEngine {
                 const settle = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(timeSeconds * 0.85 + p.phase * 0.5));
                 const shimmer =
                   0.76 + 0.24 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
-                desired = p.baseAlpha * this.knotStyle.alpha * sp.alpha * shimmer * settle;
+                desired = p.baseAlpha * this.sealStyle.alpha * sp.alpha * shimmer * settle;
               }
             }
           } else if (mode === "ring") {
@@ -1285,12 +1289,12 @@ export class ParticleEngine {
           y = tp.y;
           alpha = p.baseAlpha * this.teddyStyle.alpha * tp.alpha * 0.94;
         }
-      } else if (mode === "knot") {
-        const sp = this.knotPointAt(i, active);
+      } else if (mode === "seal") {
+        const sp = this.sealPointAt(i, active);
         if (sp) {
           x = sp.x;
           y = sp.y;
-          alpha = p.baseAlpha * this.knotStyle.alpha * sp.alpha * 0.94;
+          alpha = p.baseAlpha * this.sealStyle.alpha * sp.alpha * 0.94;
         }
       }
 
@@ -1310,7 +1314,7 @@ export class ParticleEngine {
     this.ringPoints = [];
     this.cocoaPoints = [];
     this.teddyPoints = [];
-    this.knotPoints = [];
+    this.sealPoints = [];
     this.initialsPoints = [];
   }
 }

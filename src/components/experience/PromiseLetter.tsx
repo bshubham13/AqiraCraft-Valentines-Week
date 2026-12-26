@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { KnotMark } from "@/components/art/PromiseArt";
+import { SealMark } from "@/components/art/PromiseArt";
 import { gsap } from "@/lib/gsap";
 import type { JourneyData } from "@/lib/journey";
-import { firstName } from "@/lib/journey";
+import { firstName, initialsFor } from "@/lib/journey";
 import type { MotionMode } from "./GatherChapter";
 
 interface PromiseLetterProps {
@@ -15,6 +15,7 @@ interface PromiseLetterProps {
 export default function PromiseLetter({ data, motionMode }: PromiseLetterProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const paragraphs = data.message.split(/\n{2,}/).filter(Boolean);
+  const initials = initialsFor(data);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -110,21 +111,6 @@ export default function PromiseLetter({ data, motionMode }: PromiseLetterProps) 
           <span className="promise-glass-edge" aria-hidden="true" />
           <span className="promise-glass-sheen" aria-hidden="true" />
           <span className="promise-glass-engrave" aria-hidden="true" />
-          <svg
-            className="promise-glass-thread"
-            viewBox="0 0 320 40"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              className="promise-glass-thread-a"
-              d="M8 10 C 74 34 132 -2 192 20 C 244 39 288 15 312 25"
-            />
-            <path
-              className="promise-glass-thread-b"
-              d="M8 26 C 74 2 132 38 192 14 C 244 -6 288 19 312 9"
-            />
-          </svg>
 
           <div className="promise-glass-body">
             {paragraphs.map((paragraph, index) => (
@@ -138,6 +124,12 @@ export default function PromiseLetter({ data, motionMode }: PromiseLetterProps) 
             <span className="promise-glass-sigrule" aria-hidden="true" />
             <span className="promise-glass-siglabel">Quietly, and for as long as it takes,</span>
             <em>{data.giver}</em>
+            <span className="promise-glass-seal" aria-hidden="true">
+              <SealMark
+                className="promise-glass-seal-mark"
+                monogram={`${initials.first}&${initials.second}`}
+              />
+            </span>
           </footer>
 
           <span className="promise-glass-tag" aria-hidden="true">
@@ -146,7 +138,7 @@ export default function PromiseLetter({ data, motionMode }: PromiseLetterProps) 
         </article>
 
         <p className="promise-letter-foot micro micro--dim">
-          <KnotMark className="promise-letter-mark" />
+          <SealMark className="promise-letter-mark" monogram={`${initials.first}&${initials.second}`} />
           Written for {firstName(data.receiver)} · 11.02
         </p>
       </div>

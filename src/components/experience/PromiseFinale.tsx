@@ -7,7 +7,6 @@ import type { ParticleEngine } from "@/lib/particle-engine";
 import type { MotionMode } from "./GatherChapter";
 
 const PROMISE_FINALE = { centerY: 0.42, scale: 1.05, alpha: 0.92 };
-
 interface PromiseFinaleProps {
   data: JourneyData;
   engineRef: { current: ParticleEngine | null };
@@ -36,8 +35,8 @@ export default function PromiseFinale({
     let modeTrigger: ScrollTrigger | null = null;
 
     const enter = () => {
-      engine.setKnotStyle(PROMISE_FINALE);
-      engine.setMode("knot");
+      engine.setSealStyle(PROMISE_FINALE);
+      engine.setMode("seal");
     };
 
     if (motionMode === "enhanced") {

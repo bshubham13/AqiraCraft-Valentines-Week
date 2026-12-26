@@ -1,27 +1,30 @@
 /* ─────────────────────────────────────────────────────────────
    Promise Day · Day 05 · 11 February
-   A vow made visible — two threads of light braided into one knot.
-   Palette: burgundy-noir ground, champagne gold thread, ivory type.
-   One accent: gold, only where the eye must go.
+   A vow made visible — warm wax pooled, a brass die pressing,
+   lifting to leave the two initials set into the surface.
+   Palette: burgundy-noir ground, wax burgundy, brass gold, ivory.
    ───────────────────────────────────────────────────────────── */
 
 .promise-journey {
   position: relative;
-  --thread: #e7cb93;
-  --thread-bright: #fff3d6;
-  --thread-deep: #a9823f;
-  --thread-soft: rgba(231, 203, 147, 0.4);
+  --wax: #7c1c31;
+  --wax-deep: #4a0d1e;
+  --wax-light: #b14a5e;
+  --brass: #d7b46f;
+  --brass-bright: #f7e6bc;
+  --brass-deep: #8a6428;
+  --gold-soft: #e7cb93;
   --vow-ink: #f3e6d8;
   --vow-dim: #bda892;
   --noir: #0a0407;
 }
 
-/* ══ 1 · The gate — two loose threads, drawn into a knot ────── */
+/* ══ 1 · The gate — a seal pressed to open the day ─────────── */
 
 .promise-gate {
   background:
-    radial-gradient(74% 56% at 44% 38%, rgba(104, 44, 30, 0.42) 0%, transparent 66%),
-    linear-gradient(168deg, #0c0406 0%, #180a0a 30%, #251109 56%, #1a1418 84%, #0b1012 100%);
+    radial-gradient(74% 56% at 44% 38%, rgba(118, 30, 46, 0.5) 0%, transparent 66%),
+    linear-gradient(168deg, #0c0307 0%, #1a0710 30%, #2a0a13 56%, #1a0d12 84%, #0b0f11 100%);
 }
 
 .promise-gate-halo {
@@ -34,8 +37,8 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 226, 180, 0.16) 0%,
-    rgba(160, 96, 60, 0.1) 40%,
+    rgba(255, 226, 196, 0.16) 0%,
+    rgba(150, 60, 74, 0.12) 40%,
     transparent 68%
   );
 }
@@ -46,8 +49,8 @@
 
 .promise-gate-button {
   display: block;
-  width: min(88vw, 25rem);
-  margin: 0.5rem auto 0;
+  width: min(88vw, 24rem);
+  margin: 0.2rem auto 0;
   padding: 0;
   border: 0;
   background: none;
@@ -69,34 +72,85 @@
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 1.28;
+  aspect-ratio: 1.24;
 }
 
-/* Warm pool of light where the threads lie on the cloth. */
 .promise-gate-bloom {
   position: absolute;
   left: 50%;
   top: 52%;
-  width: 74%;
+  width: 78%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  opacity: 0.18;
+  opacity: 0.2;
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 230, 188, 0.28) 0%,
-    rgba(198, 126, 74, 0.12) 42%,
+    rgba(255, 214, 190, 0.26) 0%,
+    rgba(160, 52, 66, 0.16) 42%,
     transparent 70%
   );
 }
 
-/* The dust ring cast when the knot tightens. */
-.promise-gate-ring {
+.promise-gate-pool {
+  grid-area: 1 / 1;
+  width: 56%;
+  pointer-events: none;
+}
+
+.promise-gate-wax {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 28px rgba(3, 1, 3, 0.6));
+}
+
+.promise-gate-print {
+  grid-area: 1 / 1;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.05em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 7vw, 2.1rem);
+  letter-spacing: 0.02em;
+  color: #f7e4c6;
+  text-shadow:
+    0 1px 1px rgba(16, 2, 7, 0.95),
+    0 -1px 1px rgba(255, 236, 206, 0.35),
+    0 0 16px rgba(255, 216, 180, 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promise-gate-amp {
+  font-size: 0.62em;
+  color: var(--brass);
+  padding: 0 0.06em;
+}
+
+.promise-gate-squeeze {
   position: absolute;
   left: 50%;
-  top: 51%;
-  width: 34%;
+  top: 50%;
+  width: 52%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid rgba(177, 74, 94, 0.7);
+  box-shadow: 0 0 22px rgba(177, 74, 94, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promise-gate-dust {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -105,44 +159,19 @@
   pointer-events: none;
 }
 
-.promise-gate-threads {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.promise-gate-thread {
-  stroke: var(--thread);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  fill: none;
-  filter: drop-shadow(0 0 4px rgba(231, 203, 147, 0.45));
-}
-
-.promise-gate-thread--l {
-  opacity: 0.9;
-}
-
-.promise-gate-thread--r {
-  opacity: 0.9;
-}
-
-/* The knot itself — hidden loose, drawn tight on open. */
-.promise-gate-knot {
+.promise-gate-die {
   position: absolute;
   left: 50%;
   top: 50%;
+  z-index: 5;
   width: 42%;
   translate: -50% -50%;
-  color: var(--thread-bright);
-  filter: drop-shadow(0 0 10px rgba(231, 203, 147, 0.55));
   opacity: 0;
-  transform: scale(0.45) rotate(-28deg);
+  pointer-events: none;
+  filter: drop-shadow(0 22px 30px rgba(3, 1, 3, 0.66));
 }
 
-.promise-gate-knot-mark {
+.promise-gate-die-svg {
   display: block;
   width: 100%;
   height: auto;
@@ -155,103 +184,108 @@
   letter-spacing: 0.24em;
 }
 
-/* ══ 2 · The braid chapter — the signature scroll chapter ──── */
+/* ══ 2 · The seal chapter — wax, die, press ───────────────── */
 
-.braid-section {
+.seal-section {
   position: relative;
   z-index: 1;
-  height: 234svh;
+  height: 224svh;
   background: linear-gradient(
     180deg,
-    #0b0407 0%,
-    #170a08 16%,
-    #221009 38%,
-    #21100a 56%,
-    #140c0c 78%,
-    #090708 100%
+    #0b0307 0%,
+    #190710 16%,
+    #240b10 38%,
+    #210b11 56%,
+    #150a0c 78%,
+    #090607 100%
   );
 }
 
-.braid-sticky {
+.seal-sticky {
   position: sticky;
   top: 0;
+  display: flex;
+  flex-direction: column;
   height: 100svh;
   height: 100dvh;
   overflow: hidden;
   isolation: isolate;
+  padding: calc(74px + env(safe-area-inset-top)) var(--gutter)
+    calc(92px + env(safe-area-inset-bottom));
+  text-align: center;
 }
 
-.braid-light {
+.seal-light {
   position: absolute;
   left: -18%;
-  top: -26%;
+  top: -24%;
   z-index: 0;
   width: min(150vw, 60rem);
   aspect-ratio: 1;
-  transform-origin: 32% 30%;
+  transform-origin: 34% 30%;
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 234, 200, 0.3) 0%,
-    rgba(226, 174, 116, 0.14) 26%,
-    rgba(140, 88, 54, 0.07) 46%,
+    rgba(255, 226, 196, 0.3) 0%,
+    rgba(206, 120, 96, 0.14) 26%,
+    rgba(120, 40, 54, 0.08) 46%,
     transparent 68%
   );
 }
 
-.braid-rim {
+.seal-rim {
   position: absolute;
-  right: 8%;
-  top: 22%;
+  right: 6%;
+  top: 20%;
   z-index: 1;
   width: min(60vw, 24rem);
   aspect-ratio: 1;
   pointer-events: none;
   background: radial-gradient(
-    circle at 60% 40%,
-    rgba(255, 226, 178, 0.18) 0%,
+    circle at 62% 42%,
+    rgba(255, 222, 190, 0.18) 0%,
     rgba(201, 168, 106, 0.08) 34%,
     transparent 62%
   );
   filter: blur(6px);
 }
 
-.braid-vignette {
+.seal-vignette {
   position: absolute;
   inset: 0;
   z-index: 6;
   pointer-events: none;
   background: radial-gradient(
-    126% 94% at 50% 46%,
-    transparent 38%,
-    rgba(6, 10, 12, 0.44) 84%,
-    rgba(4, 6, 8, 0.74) 100%
+    128% 96% at 50% 46%,
+    transparent 40%,
+    rgba(7, 4, 7, 0.42) 84%,
+    rgba(4, 3, 5, 0.74) 100%
   );
 }
 
-.braid-depth {
+.seal-depth {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
 }
 
-.braid-word {
+.seal-word {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 46%;
   translate: -50% -50%;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(6.5rem, 36vw, 20rem);
+  font-size: clamp(6rem, 34vw, 19rem);
   font-weight: 300;
   letter-spacing: -0.04em;
   color: rgba(243, 230, 216, 0.5);
-  opacity: 0.04;
+  opacity: 0.03;
   white-space: nowrap;
 }
 
-.braid-meta {
+.seal-meta {
   position: absolute;
   top: 50%;
   z-index: 4;
@@ -263,290 +297,265 @@
   writing-mode: vertical-rl;
 }
 
-.braid-meta--left {
+.seal-meta--left {
   left: clamp(1rem, 3vw, 2.4rem);
   transform: translateY(-50%) rotate(180deg);
 }
 
-.braid-meta--right {
+.seal-meta--right {
   right: clamp(1rem, 3vw, 2.4rem);
   transform: translateY(-50%);
 }
 
-.braid-meta .meta-rule {
+.seal-meta .meta-rule {
   width: 1px;
   height: 3rem;
 }
 
-.braid-preface,
-.braid-cue,
-.braid-closer,
-.braid-foot {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
+.seal-preface {
+  position: relative;
   z-index: 5;
-  text-align: center;
-  pointer-events: none;
-}
-
-.braid-preface {
-  top: 11%;
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1rem, 4.2vw, 1.35rem);
-  color: rgba(243, 230, 216, 0.62);
+  color: rgba(243, 230, 216, 0.66);
   letter-spacing: 0.01em;
+  opacity: 0.62;
 }
 
-.braid-cue {
-  top: 15.5%;
+.seal-cue {
+  position: relative;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
+  align-self: center;
   gap: 0.6rem;
-  margin: 0;
+  margin: 0.55rem 0 0;
 }
 
-.braid-cue-rule {
+.seal-cue-rule {
   width: 1.6rem;
   height: 1px;
   background: rgba(231, 203, 147, 0.5);
 }
 
-.braid-stage {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 18.5%;
-  bottom: 25%;
+.seal-stage {
+  position: relative;
   z-index: 3;
+  flex: 1 1 auto;
   display: grid;
   place-items: center;
+  min-height: 0;
+  margin: 0.4rem 0;
+  --seal-w: min(58vw, 16rem);
 }
 
-.braid-glow {
+.seal-glow {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 48%;
   width: min(90vw, 30rem);
   aspect-ratio: 1;
   translate: -50% -50%;
   pointer-events: none;
+  opacity: 0.05;
   background: radial-gradient(
     circle,
-    rgba(255, 224, 178, 0.12) 0%,
-    rgba(150, 96, 58, 0.06) 42%,
+    rgba(255, 220, 190, 0.14) 0%,
+    rgba(150, 60, 74, 0.08) 42%,
     transparent 68%
   );
 }
 
-.braid-svg {
-  height: 100%;
-  width: auto;
-  max-width: 96%;
-  overflow: visible;
-}
-
-.braid-paths {
-  transform-box: fill-box;
-  transform-origin: 50% 92%;
-}
-
-.braid-thread {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-.braid-thread--under {
-  stroke: rgba(231, 203, 147, 0.16);
-  stroke-width: 7;
-}
-
-.braid-thread--core {
-  stroke: var(--thread);
-  stroke-width: 1.7;
-  filter: drop-shadow(0 0 5px rgba(231, 203, 147, 0.5));
-}
-
-.braid-thread--b.braid-thread--core {
-  stroke: var(--thread-bright);
-}
-
-.braid-merge {
-  fill: none;
-  stroke: var(--thread-bright);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  filter: drop-shadow(0 0 6px rgba(255, 243, 214, 0.6));
-}
-
-/* Crossing beads. */
-.braid-seals {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.braid-seal {
-  position: absolute;
-  left: 50%;
-  translate: -50% -50%;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  opacity: 0;
-}
-
-.braid-seal-bead {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 34%, #fff4d8 0%, var(--thread) 52%, var(--thread-deep) 100%);
-  box-shadow: 0 0 10px rgba(231, 203, 147, 0.75);
-}
-
-.braid-seal-num {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  color: rgba(243, 230, 216, 0.82);
-}
-
-/* The knot at the base. */
-.braid-knotwrap {
-  position: absolute;
-  left: 50%;
-  bottom: -2%;
-  translate: -50% 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.braid-knot {
+.seal-press {
   position: relative;
   display: grid;
   place-items: center;
-  width: 5.4rem;
-  height: 3.6rem;
+  width: var(--seal-w);
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--thread-bright);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+.seal-press:focus-visible {
+  outline-offset: 12px;
+}
+
+.seal-pool {
+  grid-area: 1 / 1;
+  width: 100%;
   opacity: 0;
+  pointer-events: none;
 }
 
-.braid-knot:focus-visible {
-  outline-offset: 6px;
-}
-
-.braid-knot-mark {
-  position: relative;
-  z-index: 2;
-  width: 3.4rem;
+.seal-wax {
+  display: block;
+  width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 8px rgba(231, 203, 147, 0.65));
+  filter: drop-shadow(0 26px 40px rgba(3, 1, 3, 0.62));
 }
 
-.braid-knot-halo {
-  position: absolute;
-  inset: -40%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 232, 190, 0.3) 0%, transparent 68%);
-  opacity: 0.5;
-}
-
-.braid-knot-ring {
-  position: absolute;
-  inset: 4% 22%;
-  border-radius: 50%;
-  border: 1px solid rgba(231, 203, 147, 0.4);
-  opacity: 0;
-}
-
-.braid-knot.is-tied .braid-knot-ring {
-  animation: knot-ring 1.1s var(--ease-out-expo) forwards;
-}
-
-.braid-knot.is-tied .braid-knot-halo {
-  opacity: 1;
-}
-
-.braid-tie {
+.seal-print {
+  grid-area: 1 / 1;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.04em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.1rem, 11vw, 3.6rem);
+  letter-spacing: 0.02em;
+  color: #f9e7ca;
+  text-shadow:
+    0 1px 1px rgba(16, 2, 7, 0.95),
+    0 -1px 1px rgba(255, 238, 210, 0.4),
+    0 0 24px rgba(255, 214, 178, 0.32);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seal-initial {
+  display: inline-block;
+}
+
+.seal-amp {
+  font-size: 0.58em;
+  color: var(--brass);
+  padding: 0 0.08em;
+}
+
+.seal-shine {
+  position: absolute;
+  left: 16%;
+  top: 6%;
+  z-index: 3;
+  width: 26%;
+  height: 88%;
+  rotate: 22deg;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 244, 220, 0.5) 46%,
+    rgba(255, 244, 220, 0.12) 62%,
+    transparent
+  );
+  filter: blur(3px);
+  mix-blend-mode: screen;
+}
+
+.seal-squeeze {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: calc(var(--seal-w) * 0.94);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid rgba(177, 74, 94, 0.72);
+  box-shadow: 0 0 26px rgba(177, 74, 94, 0.34);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seal-dust {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: calc(var(--seal-w) * 1.1);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(231, 203, 147, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seal-die {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: calc(var(--seal-w) * 0.82);
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 26px 36px rgba(3, 1, 3, 0.66));
+}
+
+.seal-die-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.seal-closer {
+  position: relative;
+  z-index: 5;
   margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.35rem, 5.6vw, 2.1rem);
+  line-height: 1.16;
+  color: var(--vow-ink);
+  opacity: 0;
+}
+
+.seal-closer em {
+  color: var(--gold-soft);
+}
+
+.seal-tie {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0;
   opacity: 0;
   color: rgba(243, 230, 216, 0.66);
   letter-spacing: 0.2em;
 }
 
-.braid-tie.is-done {
-  color: var(--thread);
+.seal-tie.is-done {
+  color: var(--gold-soft);
 }
 
-.braid-tie-rule {
+.seal-tie-rule {
   width: 1.1rem;
   height: 1px;
   background: rgba(231, 203, 147, 0.5);
 }
 
-.braid-closer {
-  bottom: 15.5%;
-  margin: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.35rem, 5.6vw, 2.1rem);
-  line-height: 1.18;
-  color: var(--vow-ink);
+.seal-foot {
+  position: relative;
+  z-index: 5;
+  margin: 0.4rem 0 0;
   opacity: 0;
 }
 
-.braid-closer em {
-  color: var(--thread);
-}
-
-.braid-foot {
-  bottom: 9%;
-  margin: 0;
-  opacity: 0;
-}
-
-@keyframes knot-ring {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.9);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-
-/* ══ 3 · The promises — three events, each stamped ─────────── */
+/* ══ 3 · The promises — three events, each sealed ─────────── */
 
 .vows-section {
   position: relative;
   z-index: 1;
-  height: 330svh;
+  height: 300svh;
   background: linear-gradient(
     180deg,
-    #090708 0%,
-    #170b09 22%,
-    #1f100b 44%,
-    #1a0e0b 66%,
-    #120b0b 84%,
+    #090607 0%,
+    #190910 22%,
+    #220b13 44%,
+    #1c0a10 66%,
+    #130a0b 84%,
     #080607 100%
   );
 }
@@ -571,8 +580,8 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 226, 180, 0.22) 0%,
-    rgba(184, 108, 64, 0.1) 36%,
+    rgba(255, 220, 190, 0.22) 0%,
+    rgba(170, 70, 84, 0.1) 36%,
     transparent 66%
   );
 }
@@ -585,8 +594,8 @@
   background: radial-gradient(
     122% 92% at 50% 46%,
     transparent 42%,
-    rgba(6, 8, 10, 0.4) 84%,
-    rgba(3, 5, 7, 0.72) 100%
+    rgba(6, 5, 8, 0.4) 84%,
+    rgba(3, 4, 6, 0.72) 100%
   );
 }
 
@@ -615,17 +624,18 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: clamp(2.6rem, 8svh, 4.6rem) var(--gutter) calc(4.2rem + env(safe-area-inset-bottom));
+  padding: calc(74px + env(safe-area-inset-top)) var(--gutter)
+    calc(92px + env(safe-area-inset-bottom));
   text-align: center;
 }
 
 .vows-kicker {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 0.7rem;
   margin: 0 auto;
-  flex: 0 0 auto;
 }
 
 .vows-beats {
@@ -642,8 +652,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.8rem, 2.4svh, 1.6rem);
+  gap: clamp(0.7rem, 2.2svh, 1.4rem);
   padding: 0 0 clamp(0.4rem, 1.6svh, 1rem);
+  pointer-events: none;
+}
+
+.vow-beat--1 {
+  --seal-size: 5.2rem;
+  --seal-rot: -2deg;
+}
+
+.vow-beat--2 {
+  --seal-size: 6.2rem;
+  --seal-rot: -12deg;
+}
+
+.vow-beat--3 {
+  --seal-size: 6.9rem;
+  --seal-rot: 7deg;
 }
 
 .vow-light {
@@ -657,11 +683,31 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 230, 188, 0.16) 0%,
-    rgba(160, 96, 58, 0.07) 40%,
+    rgba(255, 224, 194, 0.16) 0%,
+    rgba(160, 60, 74, 0.07) 40%,
     transparent 68%
   );
   opacity: 0;
+}
+
+.vow-beat--2 .vow-light {
+  left: 62%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 182, 0.17) 0%,
+    rgba(180, 86, 74, 0.07) 40%,
+    transparent 68%
+  );
+}
+
+.vow-beat--3 .vow-light {
+  top: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 206, 0.2) 0%,
+    rgba(196, 92, 96, 0.08) 42%,
+    transparent 70%
+  );
 }
 
 .vow-numeral {
@@ -669,7 +715,7 @@
   font-style: italic;
   font-size: clamp(0.95rem, 3.4vw, 1.2rem);
   letter-spacing: 0.28em;
-  color: var(--thread);
+  color: var(--brass);
   opacity: 0;
 }
 
@@ -679,7 +725,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.85rem, 8.2vw, 4.4rem);
+  font-size: clamp(1.75rem, 7.8vw, 4.2rem);
   line-height: 1.14;
   letter-spacing: -0.015em;
   color: var(--vow-ink);
@@ -687,97 +733,127 @@
   opacity: 0;
 }
 
-.vow-stampzone {
+.vow-sealzone {
   position: relative;
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 100%;
-  height: clamp(5.6rem, 16svh, 8rem);
-  margin-top: clamp(0.2rem, 1svh, 0.8rem);
+  height: clamp(6.4rem, 16svh, 8.6rem);
+  margin-top: clamp(0.2rem, 1svh, 0.6rem);
 }
 
-/* Ghost impression ring behind the stamp. */
-.vow-seal {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  width: clamp(6rem, 22vw, 8rem);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(231, 203, 147, 0.34);
-  color: rgba(231, 203, 147, 0.4);
-  opacity: 0;
-}
-
-.vow-seal-mark {
-  width: 48%;
-  height: auto;
-}
-
-/* The brass stamp that lands on the promise. */
-.vow-stamp {
+.vow-waxbtn {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(3.4rem, 12vw, 4.6rem);
-  aspect-ratio: 1;
+  width: var(--seal-size);
+  height: var(--seal-size);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  background: none;
   cursor: pointer;
   z-index: 2;
-  opacity: 0;
+  transform: rotate(var(--seal-rot));
+  pointer-events: none;
   -webkit-tap-highlight-color: transparent;
-  background:
-    radial-gradient(circle at 36% 28%, #f7e6ba 0%, #d9b877 38%, #a9823f 74%, #6f5124 100%);
-  box-shadow:
-    0 10px 22px rgba(4, 2, 2, 0.55),
-    inset 0 1px 1px rgba(255, 248, 226, 0.6),
-    inset 0 -4px 8px rgba(74, 50, 18, 0.5);
 }
 
-.vow-stamp:focus-visible {
-  outline-offset: 8px;
+.vow-waxbtn:focus-visible {
+  outline-offset: 10px;
 }
 
-.vow-stamp-plate {
-  display: grid;
-  place-items: center;
-  width: 74%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 34%, rgba(255, 244, 216, 0.4) 0%, rgba(122, 90, 38, 0.35) 100%);
-  box-shadow: inset 0 0 0 1px rgba(74, 50, 18, 0.45);
-  color: #4a3213;
+.vows-section[data-active="1"] .vow-beat--1 .vow-waxbtn,
+.vows-section[data-active="2"] .vow-beat--2 .vow-waxbtn,
+.vows-section[data-active="3"] .vow-beat--3 .vow-waxbtn {
+  pointer-events: auto;
 }
 
-.vow-stamp-mark {
-  width: 66%;
-  height: auto;
-  opacity: 0.82;
-}
-
-.vow-stamp-knob {
-  position: absolute;
-  top: -0.72rem;
-  left: 50%;
-  translate: -50% 0;
-  width: 1.5rem;
-  height: 1rem;
-  border-radius: 42% 42% 46% 46%;
-  background: linear-gradient(160deg, #e8cf95 0%, #b78f4a 60%, #7c5c2b 100%);
-  box-shadow: inset 0 1px 1px rgba(255, 248, 226, 0.5), 0 4px 8px rgba(4, 2, 2, 0.4);
-}
-
-.vow-stamp-ring {
-  position: absolute;
-  inset: -22%;
-  border-radius: 50%;
-  border: 1px solid rgba(231, 203, 147, 0.6);
+.vow-pool {
+  grid-area: 1 / 1;
+  width: 100%;
   opacity: 0;
+  pointer-events: none;
+}
+
+.vow-wax {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 20px rgba(3, 1, 3, 0.6));
+}
+
+.vow-print {
+  grid-area: 1 / 1;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.03em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--seal-size) * 0.34);
+  letter-spacing: 0.02em;
+  color: #f8e6c9;
+  text-shadow:
+    0 1px 1px rgba(16, 2, 7, 0.95),
+    0 -1px 1px rgba(255, 238, 210, 0.38),
+    0 0 16px rgba(255, 214, 178, 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vow-amp {
+  font-size: 0.58em;
+  color: var(--brass);
+  padding: 0 0.06em;
+}
+
+.vow-squeeze {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: calc(var(--seal-size) * 0.96);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid rgba(177, 74, 94, 0.7);
+  box-shadow: 0 0 22px rgba(177, 74, 94, 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vow-dust {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: calc(var(--seal-size) * 0.9);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(231, 203, 147, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vow-die {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: calc(var(--seal-size) * 1.16);
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 22px rgba(3, 1, 3, 0.62));
+}
+
+.vow-die-svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .vow-sealed {
@@ -787,18 +863,15 @@
   translate: -50% 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
   margin: 0;
   opacity: 0;
 }
 
-.vow-sealed-mark {
-  width: 0.95rem;
-  height: auto;
-}
-
-.vow-beat.is-pressed .vow-stamp-plate {
-  background: radial-gradient(circle at 40% 34%, rgba(255, 246, 219, 0.5) 0%, rgba(122, 90, 38, 0.45) 100%);
+.vow-beat.is-pressed .vow-print {
+  text-shadow:
+    0 1px 1px rgba(16, 2, 7, 0.95),
+    0 -1px 1px rgba(255, 244, 220, 0.5),
+    0 0 22px rgba(255, 220, 186, 0.42);
 }
 
 .vow-tray {
@@ -821,7 +894,7 @@
   font-style: italic;
   font-size: 0.62rem;
   letter-spacing: 0.06em;
-  color: var(--thread);
+  color: var(--brass);
   opacity: 0.22;
 }
 
@@ -831,7 +904,7 @@
   opacity: 0;
 }
 
-/* ══ 4 · The letter — liquid glass, threaded ───────────────── */
+/* ══ 4 · The letter — liquid glass, sealed ────────────────── */
 
 .promise-letter-section {
   position: relative;
@@ -840,9 +913,9 @@
   background: linear-gradient(
     180deg,
     #080607 0%,
-    #150a08 26%,
-    #1d0f0a 52%,
-    #150c0b 78%,
+    #170a10 26%,
+    #210c12 52%,
+    #160b0d 78%,
     #0a0708 100%
   );
   overflow: hidden;
@@ -857,8 +930,8 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 228, 182, 0.18) 0%,
-    rgba(200, 130, 78, 0.08) 38%,
+    rgba(255, 224, 190, 0.18) 0%,
+    rgba(196, 86, 96, 0.08) 38%,
     transparent 66%
   );
 }
@@ -870,7 +943,7 @@
   background: radial-gradient(
     110% 80% at 50% 60%,
     transparent 44%,
-    rgba(6, 8, 10, 0.42) 100%
+    rgba(6, 5, 8, 0.42) 100%
   );
 }
 
@@ -921,7 +994,7 @@
 
 .promise-letter-title em {
   font-style: italic;
-  color: var(--thread);
+  color: var(--gold-soft);
 }
 
 .promise-glass {
@@ -930,7 +1003,7 @@
   border-radius: 16px;
   text-align: left;
   background:
-    linear-gradient(158deg, rgba(40, 22, 20, 0.62) 0%, rgba(18, 14, 16, 0.58) 60%, rgba(12, 12, 15, 0.62) 100%);
+    linear-gradient(158deg, rgba(42, 22, 26, 0.62) 0%, rgba(20, 14, 18, 0.58) 60%, rgba(13, 11, 15, 0.62) 100%);
   border: 1px solid rgba(231, 203, 147, 0.2);
   box-shadow:
     0 28px 60px rgba(3, 2, 3, 0.6),
@@ -985,29 +1058,6 @@
   background: linear-gradient(90deg, transparent, rgba(231, 203, 147, 0.5), transparent);
 }
 
-/* The two threads run across the top of the glass, braided. */
-.promise-glass-thread {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 0.6rem;
-  width: 88%;
-  height: 2.2rem;
-  pointer-events: none;
-}
-
-.promise-glass-thread-a,
-.promise-glass-thread-b {
-  fill: none;
-  stroke: rgba(231, 203, 147, 0.42);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-
-.promise-glass-thread-b {
-  stroke: rgba(255, 243, 214, 0.28);
-}
-
 .promise-glass-body {
   position: relative;
   display: flex;
@@ -1031,7 +1081,7 @@
   font-style: italic;
   font-size: 3.4em;
   line-height: 0.72;
-  color: var(--thread);
+  color: var(--gold-soft);
 }
 
 .promise-glass-sign {
@@ -1040,7 +1090,8 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.35rem;
-  margin-top: clamp(1.6rem, 4vw, 2.2rem);
+  margin-top: clamp(1.8rem, 4.5vw, 2.6rem);
+  padding-bottom: 0.4rem;
   text-align: right;
 }
 
@@ -1062,7 +1113,21 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.3rem, 4vw, 1.7rem);
-  color: var(--thread);
+  color: var(--gold-soft);
+}
+
+.promise-glass-seal {
+  display: block;
+  width: 3.4rem;
+  margin-top: 0.5rem;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 6px 10px rgba(3, 1, 3, 0.5));
+}
+
+.promise-glass-seal-mark {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .promise-glass-tag {
@@ -1081,7 +1146,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.8rem;
-  color: var(--thread);
+  color: var(--gold-soft);
 }
 
 .promise-letter-foot {
@@ -1093,12 +1158,11 @@
 }
 
 .promise-letter-mark {
-  width: 1.7rem;
+  width: 1.5rem;
   height: auto;
-  color: var(--thread);
 }
 
-/* ══ 5 · The frame — thread-wrapped, complete without a photo ─ */
+/* ══ 5 · The frame — wax-sealed, complete without a photo ─── */
 
 .promise-photo-section {
   position: relative;
@@ -1107,9 +1171,9 @@
   background: linear-gradient(
     180deg,
     #0a0708 0%,
-    #170c09 30%,
-    #1c100b 54%,
-    #120b0b 80%,
+    #190b11 30%,
+    #1f0d13 54%,
+    #130b0d 80%,
     #080607 100%
   );
   overflow: hidden;
@@ -1124,8 +1188,8 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 226, 180, 0.16) 0%,
-    rgba(180, 112, 68, 0.07) 40%,
+    rgba(255, 222, 190, 0.16) 0%,
+    rgba(176, 82, 92, 0.07) 40%,
     transparent 68%
   );
 }
@@ -1177,7 +1241,7 @@
 
 .promise-photo-title em {
   font-style: italic;
-  color: var(--thread);
+  color: var(--gold-soft);
 }
 
 .promise-photo-lede {
@@ -1200,7 +1264,7 @@
   margin: 0 auto;
   padding: 0.9rem;
   border-radius: 10px;
-  background: linear-gradient(158deg, #2a1a15 0%, #1a100f 52%, #120b0c 100%);
+  background: linear-gradient(158deg, #2c1614 0%, #1c0f11 52%, #130b0d 100%);
   border: 1px solid rgba(231, 203, 147, 0.26);
   box-shadow:
     0 30px 60px rgba(3, 2, 3, 0.62),
@@ -1211,7 +1275,7 @@
   position: absolute;
   inset: -18%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 226, 178, 0.12) 0%, transparent 66%);
+  background: radial-gradient(circle, rgba(255, 222, 190, 0.12) 0%, transparent 66%);
 }
 
 .promise-frame-grain {
@@ -1239,7 +1303,7 @@
   border-radius: 3px;
   background:
     radial-gradient(120% 100% at 34% 20%, rgba(255, 240, 210, 0.5) 0%, rgba(150, 108, 66, 0.28) 40%, rgba(52, 34, 26, 0.62) 100%),
-    linear-gradient(160deg, #3a2620 0%, #1d1413 60%, #120d0f 100%);
+    linear-gradient(160deg, #3a2420 0%, #1d1313 60%, #120d0f 100%);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1263,7 +1327,7 @@
   aspect-ratio: 1;
   translate: -50% -50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 226, 178, 0.14) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(255, 222, 178, 0.14) 0%, transparent 68%);
 }
 
 .promise-frame-dust {
@@ -1310,19 +1374,18 @@
 .promise-frame-monogram i {
   font-style: normal;
   font-size: 0.62em;
-  color: var(--thread);
+  color: var(--gold-soft);
   opacity: 0.8;
 }
 
 .promise-frame-mark {
   position: absolute;
   left: 50%;
-  bottom: 0.9rem;
+  bottom: 0.7rem;
   translate: -50% 0;
   z-index: 2;
-  width: 2.6rem;
+  width: 2.1rem;
   height: auto;
-  color: rgba(255, 243, 214, 0.7);
 }
 
 .promise-frame-floor {
@@ -1339,7 +1402,7 @@
   z-index: 3;
   width: 1.2rem;
   height: 1.2rem;
-  border-color: var(--thread);
+  border-color: var(--gold-soft);
   opacity: 0.6;
   pointer-events: none;
 }
@@ -1381,7 +1444,7 @@
   font-style: italic;
   font-size: 0.74rem;
   letter-spacing: 0.08em;
-  color: var(--thread);
+  color: var(--gold-soft);
   background: rgba(10, 7, 8, 0.82);
   border: 1px solid rgba(231, 203, 147, 0.34);
   border-radius: 2px;
@@ -1406,15 +1469,15 @@
 
 .promise-photo-note em {
   font-style: italic;
-  color: var(--thread);
+  color: var(--gold-soft);
 }
 
-/* ══ 6 · The finale — the knot becomes light ───────────────── */
+/* ══ 6 · The finale — the seal becomes light ───────────────── */
 
 .promise-finale {
   background:
-    radial-gradient(60% 46% at 50% 38%, rgba(90, 38, 26, 0.4) 0%, transparent 68%),
-    linear-gradient(180deg, #070506 0%, #140a09 40%, #1a0f0b 64%, #0a0708 100%);
+    radial-gradient(58% 44% at 50% 38%, rgba(104, 30, 42, 0.42) 0%, transparent 68%),
+    linear-gradient(180deg, #070506 0%, #160a0e 40%, #1d0d11 64%, #0a0708 100%);
 }
 
 .promise-finale-oval {
@@ -1427,8 +1490,8 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(255, 232, 190, 0.14) 0%,
-    rgba(180, 112, 68, 0.06) 44%,
+    rgba(255, 226, 194, 0.14) 0%,
+    rgba(170, 74, 86, 0.06) 44%,
     transparent 70%
   );
 }
@@ -1443,7 +1506,7 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(255, 243, 214, 0.16) 0%,
+    rgba(255, 240, 214, 0.16) 0%,
     transparent 66%
   );
   filter: blur(4px);
@@ -1451,43 +1514,55 @@
 
 /* ══ 7 · Motion states ─────────────────────────────────────── */
 
-[data-motion="reduced"] .braid-thread,
-[data-motion="reduced"] .braid-merge {
-  stroke-dashoffset: 0 !important;
-}
-
-[data-motion="reduced"] .braid-seal,
-[data-motion="reduced"] .braid-knot,
-[data-motion="reduced"] .braid-closer,
-[data-motion="reduced"] .braid-foot,
-[data-motion="reduced"] .braid-tie,
-[data-motion="reduced"] .vow-text,
-[data-motion="reduced"] .vow-numeral,
-[data-motion="reduced"] .vow-stamp,
-[data-motion="reduced"] .vow-seal,
-[data-motion="reduced"] .vow-sealed,
-[data-motion="reduced"] .vow-tray-dot,
-[data-motion="reduced"] .vows-foot {
-  opacity: 1 !important;
-}
-
-[data-motion="reduced"] .braid-section {
-  height: auto;
-}
-
-[data-motion="reduced"] .braid-sticky {
-  position: relative;
-  height: 100svh;
-}
-
+[data-motion="reduced"] .seal-section,
 [data-motion="reduced"] .vows-section {
   height: auto;
+}
+
+[data-motion="reduced"] .seal-sticky {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
 }
 
 [data-motion="reduced"] .vows-sticky {
   position: relative;
   height: auto;
   min-height: 100svh;
+}
+
+[data-motion="reduced"] .seal-pool,
+[data-motion="reduced"] .seal-print,
+[data-motion="reduced"] .seal-closer,
+[data-motion="reduced"] .seal-tie,
+[data-motion="reduced"] .seal-foot,
+[data-motion="reduced"] .promise-gate-print,
+[data-motion="reduced"] .promise-gate-sealed,
+[data-motion="reduced"] .vow-pool,
+[data-motion="reduced"] .vow-text,
+[data-motion="reduced"] .vow-numeral,
+[data-motion="reduced"] .vow-print,
+[data-motion="reduced"] .vow-sealed,
+[data-motion="reduced"] .vow-tray-dot,
+[data-motion="reduced"] .vows-foot {
+  opacity: 1 !important;
+}
+
+[data-motion="reduced"] .seal-die,
+[data-motion="reduced"] .seal-squeeze,
+[data-motion="reduced"] .seal-dust,
+[data-motion="reduced"] .seal-cue,
+[data-motion="reduced"] .promise-gate-die,
+[data-motion="reduced"] .promise-gate-squeeze,
+[data-motion="reduced"] .promise-gate-dust,
+[data-motion="reduced"] .vow-die,
+[data-motion="reduced"] .vow-squeeze,
+[data-motion="reduced"] .vow-dust {
+  display: none !important;
+}
+
+[data-motion="reduced"] .seal-light {
+  opacity: 0.6 !important;
 }
 
 [data-motion="reduced"] .vows-beats {
@@ -1508,22 +1583,23 @@
   opacity: 0.5 !important;
 }
 
-[data-motion="reduced"] .vow-stamp-ring {
-  display: none;
-}
-
-[data-motion="reduced"] .vow-stamp {
+[data-motion="reduced"] .vow-waxbtn,
+[data-motion="reduced"] .seal-press,
+[data-motion="reduced"] .promise-gate-pool {
   transform: none !important;
 }
 
-[data-motion="reduced"] .braid-knot {
-  transform: none !important;
+[data-motion="reduced"] .vow-waxbtn {
+  pointer-events: auto;
 }
 
 /* ══ 8 · Larger screens ────────────────────────────────────── */
 
 @media (min-width: 760px) {
-  .braid-meta {
+  .seal-meta,
+  .vows-side,
+  .promise-letter-side,
+  .promise-photo-side {
     display: flex;
   }
 
@@ -1533,86 +1609,81 @@
     display: block;
   }
 
-  .braid-preface {
-    top: 12%;
+  .seal-stage {
+    --seal-w: min(38vw, 18rem);
   }
 
-  .braid-stage {
-    top: 19%;
-    bottom: 23%;
+  .seal-print {
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
   }
 
-  .braid-knotwrap {
-    bottom: 0.5%;
+  .vow-beat--1 {
+    --seal-size: 5.8rem;
   }
 
-  .braid-knot {
-    width: 6.4rem;
-    height: 4.2rem;
+  .vow-beat--2 {
+    --seal-size: 6.8rem;
   }
 
-  .braid-knot-mark {
-    width: 4.2rem;
+  .vow-beat--3 {
+    --seal-size: 8rem;
   }
 }
 
 /* ══ 9 · Short viewports ───────────────────────────────────── */
 
 @media (max-height: 720px) {
-  .braid-preface {
-    top: 9%;
+  .seal-preface {
+    font-size: 0.98rem;
   }
 
-  .braid-cue {
-    top: 13%;
-  }
-
-  .braid-stage {
-    top: 16%;
-    bottom: 27%;
-  }
-
-  .braid-closer {
-    bottom: 17%;
+  .seal-closer {
     font-size: clamp(1.15rem, 5vw, 1.7rem);
   }
 
-  .braid-foot {
-    bottom: 10%;
+  .seal-tie {
+    margin-top: 0.5rem;
   }
 
-  .braid-knot {
-    width: 4.6rem;
-    height: 3rem;
-  }
-
-  .braid-knot-mark {
-    width: 2.9rem;
+  .seal-stage {
+    --seal-w: min(48vw, 12.5rem);
   }
 
   .vows-inner {
-    padding-top: 2.2rem;
-    padding-bottom: 3.6rem;
+    padding-top: calc(64px + env(safe-area-inset-top));
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
 
-  .vow-stampzone {
+  .vow-text {
+    font-size: clamp(1.55rem, 6.8vw, 2.4rem);
+  }
+
+  .vow-sealzone {
     height: 5rem;
+  }
+
+  .vow-beat--1 {
+    --seal-size: 4.4rem;
+  }
+
+  .vow-beat--2 {
+    --seal-size: 5rem;
+  }
+
+  .vow-beat--3 {
+    --seal-size: 5.8rem;
   }
 }
 
 /* ══ 10 · Narrow phones ────────────────────────────────────── */
 
 @media (max-width: 360px) {
-  .braid-closer {
-    font-size: 1.25rem;
+  .seal-closer {
+    font-size: 1.2rem;
   }
 
   .vow-text {
-    font-size: clamp(1.65rem, 8vw, 2rem);
-  }
-
-  .vow-stampzone {
-    height: 5rem;
+    font-size: clamp(1.5rem, 7.4vw, 1.9rem);
   }
 
   .promise-glass {
