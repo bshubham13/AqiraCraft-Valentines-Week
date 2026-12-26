@@ -10,6 +10,8 @@ import HugGate from "./HugGate";
 import HugJourney from "./HugJourney";
 import KissGate from "./KissGate";
 import KissJourney from "./KissJourney";
+import ValentineGate from "./ValentineGate";
+import ValentineJourney from "./ValentineJourney";
 import ParticleCanvas from "./ParticleCanvas";
 import ProposeGate from "./ProposeGate";
 import ProposeJourney from "./ProposeJourney";
@@ -245,6 +247,13 @@ export default function ValentineExperience() {
     setPhase("gate");
   }, []);
 
+  const handleReplayWeek = useCallback(() => {
+    setOverlayDay(null);
+    setPendingScroll(null);
+    setCurrentDay(1);
+    setPhase("gate");
+  }, []);
+
   const handlePreview = useCallback((next: JourneyData) => {
     setData(next);
     setOverlayDay(null);
@@ -340,6 +349,14 @@ export default function ValentineExperience() {
             reduced={motionMode === "reduced"}
             onOpen={handleGateOpen}
           />
+        ) : currentDay === 8 ? (
+          <ValentineGate
+            key={`valentine-gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}`}
+            data={data}
+            engineRef={engineRef}
+            reduced={motionMode === "reduced"}
+            onOpen={handleGateOpen}
+          />
         ) : (
           <SealedGate
             key={`gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}-${currentDay}`}
@@ -424,6 +441,15 @@ export default function ValentineExperience() {
               engineRef={engineRef}
               motionMode={motionMode}
               onReplay={handleReplay}
+              onCompose={handleCompose}
+            />
+          ) : null}
+          {currentDay === 8 ? (
+            <ValentineJourney
+              data={data}
+              engineRef={engineRef}
+              motionMode={motionMode}
+              onReplayWeek={handleReplayWeek}
               onCompose={handleCompose}
             />
           ) : null}

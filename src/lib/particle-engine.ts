@@ -10,6 +10,7 @@ export type ParticleMode =
   | "seal"
   | "embrace"
   | "flame"
+  | "valentine"
   | "burst";
 
 export interface HeartStyle {
@@ -49,6 +50,12 @@ export interface EmbraceStyle {
 }
 
 export interface FlameStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface ValentineStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -177,6 +184,9 @@ export class ParticleEngine {
   private flameStyle: FlameStyle = { centerY: 0.5, scale: 1.04, alpha: 0.9 };
   private flamePoints: HeartPoint[] = [];
 
+  private valentineStyle: ValentineStyle = { centerY: 0.5, scale: 1.12, alpha: 0.96 };
+  private valentinePoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -251,6 +261,10 @@ export class ParticleEngine {
 
   private get flameBase(): number {
     return this.isSmall ? 1040 : 1180;
+  }
+
+  private get valentineBase(): number {
+    return this.isSmall ? 1180 : 1360;
   }
 
   private get initialsBase(): number {
@@ -348,6 +362,7 @@ export class ParticleEngine {
     this.buildSealPoints();
     this.buildEmbracePoints();
     this.buildFlamePoints();
+    this.buildValentinePoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -387,6 +402,9 @@ export class ParticleEngine {
         break;
       case "flame":
         base = this.flameBase;
+        break;
+      case "valentine":
+        base = this.valentineBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -536,6 +554,14 @@ export class ParticleEngine {
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
     return this.flamePoints[mapped];
+  }
+
+  private valentinePointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.valentinePoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.valentinePoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -1022,6 +1048,107 @@ export class ParticleEngine {
     this.flamePoints = points;
   }
 
+  /*
+   * The Valentine heart — the week's largest formation: a bright heart drawn in
+   * gold dust, densely filled so it reads as poured light, with a hot core
+   * burning at its centre. Deliberately heavier and fuller than the thin opening
+   * heart of Rose Day; this is the whole week gathered into one lit thing.
+   */
+  private buildValentinePoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.valentineBase;
+    const samples = 1800;
+    const curve: Point[] = new Array(samples + 1);
+    const cumulative: number[] = new Array(samples + 1);
+    for (let i = 0; i <= samples; i += 1) {
+      const t = (i / samples) * TAU;
+      const sin = Math.sin(t);
+      const x = 16 * sin * sin * sin;
+      const y = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      curve[i] = { x, y };
+      cumulative[i] =
+        i === 0
+          ? 0
+          : cumulative[i - 1] + Math.hypot(x - curve[i - 1].x, y - curve[i - 1].y);
+    }
+    const total = cumulative[samples];
+
+    const unit = Math.min(
+      (this.w * this.valentineStyle.scale) / 32,
+      (this.h * 0.66) / 29,
+    );
+    const cx = this.w / 2;
+    const cy = this.h * this.valentineStyle.centerY;
+
+    const sampleAt = (fraction: number): Point => {
+      const target = fraction * total;
+      let lo = 0;
+      let hi = samples;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cumulative[mid] < target) lo = mid + 1;
+        else hi = mid;
+      }
+      const idx = Math.max(1, lo);
+      const span = cumulative[idx] - cumulative[idx - 1] || 1;
+      const local = (target - cumulative[idx - 1]) / span;
+      return {
+        x: lerp(curve[idx - 1].x, curve[idx].x, local),
+        y: lerp(curve[idx - 1].y, curve[idx].y, local),
+      };
+    };
+
+    const points: HeartPoint[] = new Array(count);
+    const outline = Math.round(count * 0.5);
+    const fill = Math.round(count * 0.34);
+    const core = count - outline - fill;
+
+    /* The bright rim. */
+    for (let i = 0; i < outline; i += 1) {
+      const base = sampleAt((i + 0.5) / outline);
+      const jitter = unit * 0.09;
+      points[i] = {
+        x: cx + base.x * unit + (hash(i * 3.17 + 1.3) - 0.5) * jitter,
+        y: cy + base.y * unit + (hash(i * 5.21 + 2.9) - 0.5) * jitter,
+        alpha: 0.82 + hash(i + 1.7) * 0.18,
+      };
+    }
+
+    /* The poured-in fill: sample the rim, then pull each spark toward the
+       centroid by a random fraction so the heart is lit from edge to core. */
+    for (let k = 0; k < fill; k += 1) {
+      const rim = sampleAt(hash(k * 2.71 + 0.6));
+      const factor = Math.pow(hash(k * 4.37 + 2.2), 0.55) * 0.94;
+      const px = rim.x * factor;
+      const py = -1 + (rim.y + 1) * factor;
+      const jitter = unit * 0.07;
+      points[outline + k] = {
+        x: cx + px * unit + (hash(k * 6.13 + 3.1) - 0.5) * jitter,
+        y: cy + py * unit + (hash(k * 3.53 + 5.7) - 0.5) * jitter,
+        alpha: 0.42 + (1 - factor) * 0.34 + hash(k + 4.2) * 0.16,
+      };
+    }
+
+    /* The hot core. */
+    for (let m = 0; m < core; m += 1) {
+      const rad = Math.sqrt(hash(m * 4.19 + 2.9)) * unit * 2.2;
+      const angle = hash(m * 5.73 + 1.3) * TAU;
+      points[outline + fill + m] = {
+        x: cx + Math.cos(angle) * rad,
+        y: cy + Math.sin(angle) * rad - unit * 1.2,
+        alpha: 0.9 + hash(m + 3.3) * 0.2,
+      };
+    }
+
+    this.valentinePoints = points;
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -1169,6 +1296,12 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "flame") this.renderStatic();
   }
 
+  setValentineStyle(style: Partial<ValentineStyle>): void {
+    this.valentineStyle = { ...this.valentineStyle, ...style };
+    this.buildValentinePoints();
+    if (this.reduced && this.mode === "valentine") this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
     if (this.reduced && (this.mode === "gather" || this.mode === "halo" || this.mode === "cocoa")) {
@@ -1206,6 +1339,9 @@ export class ParticleEngine {
     }
     if (mode === "flame") {
       this.buildFlamePoints();
+    }
+    if (mode === "valentine") {
+      this.buildValentinePoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -1421,6 +1557,19 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.flameStyle.alpha * fp.alpha * shimmer * flicker;
               }
             }
+          } else if (mode === "valentine") {
+            if (i < active) {
+              const vp = this.valentinePointAt(i, active);
+              if (vp) {
+                p.tx = vp.x + Math.sin(timeSeconds * 0.62 + p.phase) * 1.4;
+                p.ty = vp.y + Math.cos(timeSeconds * 0.56 + p.phase) * 1.4;
+                p.pull = 0.055;
+                const beat = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(timeSeconds * 1.65 + p.phase * 0.3));
+                const shimmer =
+                  0.74 + 0.26 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.valentineStyle.alpha * vp.alpha * shimmer * beat;
+              }
+            }
           } else if (mode === "ring") {
             if (i < active) {
               const rp = this.ringPointAt(i, active);
@@ -1568,6 +1717,13 @@ export class ParticleEngine {
           y = fp.y;
           alpha = p.baseAlpha * this.flameStyle.alpha * fp.alpha * 0.92;
         }
+      } else if (mode === "valentine") {
+        const vp = this.valentinePointAt(i, active);
+        if (vp) {
+          x = vp.x;
+          y = vp.y;
+          alpha = p.baseAlpha * this.valentineStyle.alpha * vp.alpha * 0.93;
+        }
       }
 
       const drawSize = p.size * 4.4;
@@ -1589,6 +1745,7 @@ export class ParticleEngine {
     this.sealPoints = [];
     this.embracePoints = [];
     this.flamePoints = [];
+    this.valentinePoints = [];
     this.initialsPoints = [];
   }
 }

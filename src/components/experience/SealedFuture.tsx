@@ -92,7 +92,7 @@ export function SealedDayOverlay({ day, receiver, onClose }: SealedDayOverlayPro
           </p>
           <p className="overlay-note" id="sealed-overlay-note">
             Every day has its own pages, kept closed until its own moment. In
-            this preview, Rose, Propose, Chocolate, Teddy, Promise, Hug and Kiss
+            this preview, Rose, Propose, Chocolate, Teddy, Promise, Hug, Kiss and Valentine
             Days are open.
           </p>
         </div>
@@ -160,7 +160,7 @@ export function FutureDay({
         <p className="future-copy">
           A single day, kept under wax. This is how <em>{day.name} Day</em>{" "}
           arrives — closed, quiet, complete in itself. In this preview, Rose,
-          Propose, Chocolate, Teddy, Promise, Hug and Kiss Days are open.
+          Propose, Chocolate, Teddy, Promise, Hug, Kiss and Valentine Days are open.
         </p>
         <p className="future-from micro micro--dim">
           For {receiver} · from {giver}

@@ -1,0 +1,1536 @@
+/* ─────────────────────────────────────────────────────────────
+   Valentine Day · Day 08 · 14 February
+   The Keepsake — a lacquered heart-jewel box on velvet. Its lid
+   opens on a heart of layered glass that rises, fills with golden
+   light, brims over and is engraved with both names. The week's
+   biggest, closing chapter. Palette: burgundy-noir, champagne
+   gold, ivory, a sparing rose.
+   ───────────────────────────────────────────────────────────── */
+
+.valentine-journey,
+.valentine-gate {
+  --vv-rose: #c9707a;
+  --vv-amber: #e8bd8a;
+  --vv-amber-bright: #fbdfae;
+  --vv-wine: #7c1e34;
+  --vv-wine-deep: #4a1020;
+  --vv-ink: #f3e6d8;
+  --vv-dim: #c2ad98;
+  --vv-soft: #e7cb93;
+}
+
+.vv-clip-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ══ 1 · The gate — the closed keepsake box ══════════════════ */
+
+.valentine-gate {
+  background:
+    radial-gradient(74% 56% at 50% 44%, rgba(150, 66, 74, 0.34) 0%, transparent 66%),
+    linear-gradient(168deg, #0b0407 0%, #1a0711 32%, #2a0f1a 60%, #180b12 86%, #0a0608 100%);
+}
+
+.valentine-gate-warm {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(124vw, 42rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 222, 188, 0.24) 0%,
+    rgba(201, 112, 122, 0.16) 40%,
+    transparent 70%
+  );
+  filter: blur(2px);
+}
+
+.valentine-gate-button {
+  display: block;
+  width: min(74vw, 18.5rem);
+  margin: 0 auto;
+  animation: gate-rise 1s var(--ease-out-expo) 0.2s backwards;
+  border-radius: 5px;
+  transition: transform 0.5s var(--ease-soft);
+}
+
+.valentine-gate-button:hover {
+  transform: translateY(-3px);
+}
+
+.valentine-gate-button:disabled {
+  cursor: progress;
+}
+
+.valentine-gate-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  overflow: hidden;
+  border-radius: 5px;
+  isolation: isolate;
+  perspective: 900px;
+  box-shadow:
+    0 34px 74px rgba(4, 1, 2, 0.62),
+    inset 0 1px 0 rgba(247, 220, 174, 0.1);
+}
+
+.valentine-gate-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 74%;
+  height: 12%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.6), transparent 70%);
+  filter: blur(8px);
+}
+
+.valentine-gate-spill {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 0;
+  width: 96%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 238, 204, 0.92) 0%,
+    rgba(230, 202, 147, 0.4) 42%,
+    transparent 70%
+  );
+}
+
+.valentine-gate-box {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 18%;
+  bottom: 6%;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.valentine-gate-interior {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background:
+    radial-gradient(70% 60% at 50% 30%, rgba(120, 50, 46, 0.7) 0%, rgba(44, 16, 22, 0.92) 62%, #1a0a10 100%);
+  box-shadow: inset 0 8px 40px rgba(255, 214, 168, 0.14);
+}
+
+.valentine-gate-heart {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 1;
+  width: 58%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+.valentine-gate-heart-glass {
+  display: block;
+  width: 100%;
+  aspect-ratio: 200 / 184;
+  clip-path: url(#vv-heart);
+  background:
+    linear-gradient(160deg, rgba(255, 240, 214, 0.32) 0%, rgba(201, 112, 122, 0.28) 44%, rgba(120, 30, 46, 0.4) 100%);
+}
+
+.valentine-gate-heart-bevel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--vv-soft);
+}
+
+.valentine-gate-lid {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  border-radius: 6px;
+  box-shadow: 0 20px 40px rgba(4, 1, 2, 0.5);
+}
+
+.valentine-gate-lid-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(158deg, #4a1420 0%, #380f1a 46%, #240a12 100%);
+  border: 1px solid rgba(201, 168, 106, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 220, 174, 0.16),
+    inset 0 0 34px rgba(255, 214, 168, 0.1);
+}
+
+.valentine-gate-lid-face::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 168, 106, 0.2);
+  border-radius: 4px;
+}
+
+.valentine-gate-filigree {
+  position: absolute;
+  z-index: 4;
+  width: 24%;
+  color: rgba(230, 202, 147, 0.6);
+  pointer-events: none;
+}
+
+.valentine-gate-filigree--tl {
+  left: 6%;
+  top: 6%;
+}
+
+.valentine-gate-filigree--br {
+  right: 6%;
+  bottom: 6%;
+  transform: rotate(180deg);
+}
+
+.valentine-gate-clasp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: 26%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 6px 12px rgba(4, 1, 2, 0.6));
+}
+
+.valentine-gate-clasp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.valentine-gate-open {
+  margin: 0.1rem 0 0.5rem;
+  font-size: 0.5rem;
+  letter-spacing: 0.24em;
+  opacity: 0;
+}
+
+/* ══ 2 · The keepsake — the glass heart rising ═══════════════ */
+
+.keepsake-section {
+  position: relative;
+  z-index: 1;
+  height: 244svh;
+  background: linear-gradient(
+    180deg,
+    #0a0407 0%,
+    #1b0812 16%,
+    #2a0f18 38%,
+    #291018 56%,
+    #1a0a10 78%,
+    #090607 100%
+  );
+}
+
+.keepsake-sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  padding: calc(74px + env(safe-area-inset-top)) var(--gutter)
+    calc(92px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.keepsake-light {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 0;
+  width: min(150vw, 62rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 190, 0.32) 0%,
+    rgba(214, 138, 96, 0.15) 30%,
+    rgba(140, 52, 54, 0.08) 50%,
+    transparent 70%
+  );
+}
+
+.keepsake-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: radial-gradient(
+    128% 94% at 50% 46%,
+    transparent 40%,
+    rgba(7, 4, 7, 0.44) 84%,
+    rgba(4, 3, 5, 0.74) 100%
+  );
+}
+
+.keepsake-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.keepsake-mote {
+  position: absolute;
+  width: var(--mote-size, 2px);
+  height: var(--mote-size, 2px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 200, 0.95), rgba(231, 189, 142, 0.2) 60%, transparent 72%);
+  box-shadow: 0 0 8px rgba(255, 220, 176, 0.5);
+  opacity: 0.28;
+  animation: keepsake-mote var(--mote-dur, 9s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+@keyframes keepsake-mote {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.85);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate(var(--mote-drift, 8px), -20px) scale(1.1);
+    opacity: 0.7;
+  }
+}
+
+.keepsake-word {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 1;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(5rem, 32vw, 18rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: rgba(243, 230, 216, 0.5);
+  opacity: 0.03;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.keepsake-preface {
+  position: relative;
+  z-index: 6;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 4.2vw, 1.35rem);
+  color: rgba(243, 230, 216, 0.68);
+  letter-spacing: 0.01em;
+  opacity: 0.62;
+}
+
+.keepsake-cue {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.6rem;
+  margin: 0.55rem 0 0;
+}
+
+.keepsake-cue-rule {
+  width: 1.5rem;
+  height: 1px;
+  background: rgba(231, 203, 147, 0.5);
+}
+
+.keepsake-stage {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: 0.3rem 0;
+}
+
+.keepsake-scene {
+  position: relative;
+  width: min(78vw, 22rem);
+  aspect-ratio: 1 / 1.04;
+}
+
+.keepsake-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 0;
+  width: 82%;
+  height: 14%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.66), transparent 70%);
+  filter: blur(10px);
+}
+
+/* The open lid standing behind, its velvet engraved with the week. */
+.keepsake-lid {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 2%;
+  z-index: 1;
+  height: 58%;
+  transform: perspective(1000px) rotateX(12deg);
+  transform-origin: 50% 100%;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(160deg, #3f1520 0%, #2e0e17 52%, #200910 100%);
+  border: 1px solid rgba(201, 168, 106, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 220, 174, 0.14),
+    0 16px 34px rgba(4, 1, 2, 0.5);
+  overflow: hidden;
+}
+
+.keepsake-lid-face {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(201, 168, 106, 0.16);
+  border-radius: 5px;
+  background:
+    radial-gradient(64% 60% at 50% 22%, rgba(255, 220, 176, 0.1) 0%, transparent 64%);
+}
+
+.keepsake-week {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 84%;
+  translate: -50% -50%;
+  color: var(--vv-soft);
+  opacity: 0.7;
+}
+
+.keepsake-week-head {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.42rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(230, 202, 147, 0.7);
+}
+
+.keepsake-week-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.16rem 0.8rem;
+  text-align: left;
+}
+
+.keepsake-week-day {
+  display: flex;
+  align-items: baseline;
+  gap: 0.34rem;
+  font-family: var(--font-sans);
+  font-size: 0.44rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(243, 230, 216, 0.62);
+  text-transform: uppercase;
+}
+
+.keepsake-week-day em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: rgba(230, 202, 147, 0.72);
+}
+
+/* The box body. */
+.keepsake-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 46%;
+  border-radius: 8px 8px 10px 10px;
+  background:
+    linear-gradient(160deg, #4c1522 0%, #380f1a 46%, #230912 100%);
+  border: 1px solid rgba(201, 168, 106, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 220, 174, 0.18),
+    inset 0 -10px 30px rgba(0, 0, 0, 0.4),
+    0 20px 44px rgba(4, 1, 2, 0.55);
+}
+
+.keepsake-interior {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  bottom: 26%;
+  border-radius: 5px;
+  background:
+    radial-gradient(64% 80% at 50% 26%, rgba(120, 50, 46, 0.72) 0%, rgba(44, 16, 22, 0.94) 60%, #1a0a10 100%);
+  box-shadow: inset 0 10px 30px rgba(255, 206, 158, 0.14);
+}
+
+.keepsake-overflow {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  z-index: 3;
+  width: 84%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 206, 0.85) 0%,
+    rgba(231, 189, 142, 0.34) 44%,
+    transparent 72%
+  );
+  filter: blur(6px);
+}
+
+.keepsake-filigree {
+  position: absolute;
+  z-index: 5;
+  width: 30%;
+  color: rgba(230, 202, 147, 0.5);
+  pointer-events: none;
+}
+
+.keepsake-filigree--tl {
+  left: 5%;
+  top: 4%;
+}
+
+.keepsake-filigree--br {
+  right: 5%;
+  bottom: 4%;
+  transform: rotate(180deg);
+}
+
+/* The front lip that hides the base of the heart until it rises. */
+.keepsake-rim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  height: 40%;
+  border-radius: 4px 4px 10px 10px;
+  background:
+    linear-gradient(160deg, #57182a 0%, #3c1020 46%, #250a13 100%);
+  border-top: 1px solid rgba(230, 202, 147, 0.4);
+  box-shadow:
+    inset 0 2px 0 rgba(247, 220, 174, 0.22),
+    inset 0 -8px 22px rgba(0, 0, 0, 0.4);
+}
+
+.keepsake-rim::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: 54%;
+  height: 22%;
+  translate: -50% 0;
+  border: 1px solid rgba(201, 168, 106, 0.24);
+  border-radius: 3px;
+}
+
+/* The heart of layered glass. */
+.keepsake-heartwrap {
+  position: absolute;
+  left: 50%;
+  bottom: 36%;
+  z-index: 3;
+  width: 54%;
+  translate: -50% 0;
+  perspective: 900px;
+}
+
+.keepsake-heart-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 168%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 230, 194, 0.42) 0%,
+    rgba(214, 138, 96, 0.16) 42%,
+    transparent 70%
+  );
+  filter: blur(4px);
+}
+
+.keepsake-heart-tilt {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease-soft);
+}
+
+.keepsake-heart8 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 200 / 184;
+}
+
+.keepsake-heart-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  clip-path: url(#vv-heart);
+  background:
+    linear-gradient(158deg, rgba(120, 44, 54, 0.6) 0%, rgba(64, 22, 32, 0.72) 46%, rgba(30, 10, 16, 0.82) 100%);
+  box-shadow: inset 0 0 40px rgba(255, 214, 168, 0.16);
+}
+
+.keepsake-heart-face {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 54% at 34% 28%, rgba(255, 244, 224, 0.34) 0%, transparent 52%),
+    radial-gradient(50% 50% at 70% 74%, rgba(201, 112, 122, 0.28) 0%, transparent 60%);
+}
+
+.keepsake-heart-facets {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  background:
+    repeating-linear-gradient(122deg, transparent 0 16px, rgba(255, 244, 224, 0.1) 16px 17px),
+    repeating-linear-gradient(64deg, transparent 0 22px, rgba(255, 244, 224, 0.06) 22px 23px);
+}
+
+.keepsake-heart-fill {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -6%;
+  z-index: 2;
+  height: 150%;
+  will-change: transform;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 222, 0.96) 0%, rgba(247, 210, 150, 0.92) 26%, rgba(214, 150, 90, 0.86) 60%, rgba(160, 74, 60, 0.8) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 100%);
+}
+
+.keepsake-heart-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 34%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.6), transparent);
+  filter: blur(3px);
+  mix-blend-mode: screen;
+}
+
+.keepsake-heart-bevel {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(4, 1, 2, 0.5));
+}
+
+.keepsake-heart-monogram {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.06em;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  color: #2c0a12;
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.keepsake-heart-monogram i {
+  font-size: 0.5em;
+  color: #5a1a22;
+  padding: 0 0.08em;
+}
+
+.keepsake-heart-names {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.02em;
+  width: 80%;
+  translate: -50% -50%;
+  opacity: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.95rem, 4.4vw, 1.35rem);
+  line-height: 1.15;
+  color: #3a0f16;
+  text-shadow: 0 1px 0 rgba(255, 246, 222, 0.4);
+  pointer-events: none;
+  text-align: center;
+}
+
+.keepsake-heart-names i {
+  font-size: 0.62em;
+  color: #6e2028;
+}
+
+.keepsake-heart-turn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: 100%;
+  aspect-ratio: 200 / 184;
+  translate: -50% -50%;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.keepsake-heart-turn:active {
+  cursor: grabbing;
+}
+
+.keepsake-heart-turn:focus-visible {
+  outline: 1px solid rgba(231, 203, 147, 0.6);
+  outline-offset: 4px;
+  border-radius: 40%;
+}
+
+.keepsake-closer {
+  position: relative;
+  z-index: 6;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.4rem, 5.8vw, 2.1rem);
+  line-height: 1.16;
+  color: var(--vv-ink);
+}
+
+.keepsake-closer em {
+  color: var(--vv-soft);
+}
+
+.keepsake-tie {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0;
+  color: rgba(243, 230, 216, 0.66);
+  letter-spacing: 0.2em;
+}
+
+.keepsake-tie-rule {
+  width: 1.1rem;
+  height: 1px;
+  background: rgba(231, 203, 147, 0.5);
+}
+
+.keepsake-foot {
+  position: relative;
+  z-index: 6;
+  margin: 0.4rem 0 0;
+}
+
+/* ══ 3 · The last letter ════════════════════════════════════ */
+
+.valentine-message-section {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: clamp(4.5rem, 15vh, 7rem) var(--gutter);
+  background: linear-gradient(
+    180deg,
+    #0f060a 0%,
+    #1d0a12 30%,
+    #241018 58%,
+    #170a0f 100%
+  );
+}
+
+.valentine-message-warm {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: min(120vw, 40rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 222, 180, 0.16) 0%,
+    rgba(196, 108, 70, 0.1) 40%,
+    transparent 70%
+  );
+}
+
+.valentine-message-haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    116deg,
+    transparent 0 58px,
+    rgba(201, 168, 106, 0.03) 58px 59px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+}
+
+.valentine-message-side {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.22em;
+}
+
+.valentine-message-side--left {
+  left: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.valentine-message-side--right {
+  right: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%);
+}
+
+.valentine-message-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.valentine-message-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.53rem;
+  letter-spacing: 0.25em;
+}
+
+.valentine-message-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 8.4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--gold-pale);
+}
+
+.valentine-message-title em {
+  font-style: italic;
+  color: var(--ivory);
+}
+
+.valentine-note {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 30rem;
+  margin: clamp(1.6rem, 5vw, 2.4rem) auto 0;
+  padding: clamp(1.7rem, 6.2vw, 2.7rem);
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 168, 106, 0.32);
+  background: linear-gradient(
+    158deg,
+    rgba(66, 22, 34, 0.7) 0%,
+    rgba(34, 12, 18, 0.6) 56%,
+    rgba(20, 8, 12, 0.66) 100%
+  );
+  box-shadow:
+    0 32px 76px rgba(4, 1, 2, 0.58),
+    inset 0 1px 0 rgba(247, 220, 174, 0.14);
+}
+
+.valentine-note-edge {
+  position: absolute;
+  inset: 6px;
+  z-index: 1;
+  border: 1px solid rgba(201, 168, 106, 0.16);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.valentine-note-foil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright) 30%, var(--gold-pale) 60%, transparent);
+  box-shadow: 0 0 12px rgba(241, 223, 189, 0.5);
+  pointer-events: none;
+}
+
+.valentine-note-heart {
+  position: absolute;
+  right: clamp(1.1rem, 5vw, 1.8rem);
+  top: clamp(1.1rem, 5vw, 1.8rem);
+  z-index: 3;
+  width: 2rem;
+  color: var(--vv-rose);
+  opacity: 0.9;
+}
+
+.valentine-note-heart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.valentine-note-body {
+  position: relative;
+  z-index: 3;
+  margin-top: 0.4rem;
+}
+
+.valentine-note-para {
+  margin: 0 0 1.05em;
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 4.5vw, 1.4rem);
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.002em;
+  color: var(--ivory-soft);
+}
+
+.valentine-note-para:last-of-type {
+  margin-bottom: 0;
+}
+
+.valentine-note-para:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 3.1em;
+  line-height: 0.72;
+  color: var(--gold-pale);
+}
+
+.valentine-note-sign {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+}
+
+.valentine-note-sigrule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.6rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.valentine-note-siglabel {
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ivory-dim);
+}
+
+.valentine-note-sign em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  color: var(--gold-pale);
+}
+
+.valentine-message-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0;
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+}
+
+.valentine-message-foot-mark {
+  width: 1.3rem;
+  height: 1.2rem;
+  color: var(--vv-rose);
+}
+
+/* ══ 4 · The gilt frame ═════════════════════════════════════ */
+
+.valentine-photo-section {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: clamp(4rem, 13vh, 6.5rem) var(--gutter) clamp(5rem, 16vh, 8rem);
+  background: linear-gradient(
+    180deg,
+    #120609 0%,
+    #210b13 34%,
+    #1c0a11 66%,
+    #0c0507 100%
+  );
+}
+
+.valentine-photo-ambient {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(126vw, 42rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 222, 180, 0.14) 0%,
+    rgba(124, 30, 52, 0.12) 44%,
+    transparent 72%
+  );
+}
+
+.valentine-photo-side {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.22em;
+}
+
+.valentine-photo-side--left {
+  left: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.valentine-photo-side--right {
+  right: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%);
+}
+
+.valentine-photo-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.valentine-photo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.53rem;
+  letter-spacing: 0.25em;
+}
+
+.valentine-photo-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 8.4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ivory);
+}
+
+.valentine-photo-title em {
+  font-style: italic;
+  color: var(--gold-pale);
+}
+
+.valentine-photo-lede {
+  max-width: 27rem;
+  margin: 0.9rem auto 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ivory-dim);
+}
+
+.valentine-photo-figure {
+  margin: clamp(2rem, 6vw, 2.8rem) 0 0;
+}
+
+.valentine-frame {
+  position: relative;
+  width: var(--frame-w);
+  margin: 0 auto;
+  transform-style: preserve-3d;
+}
+
+.valentine-frame-halo {
+  position: absolute;
+  inset: -13%;
+  z-index: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 224, 180, 0.24) 0%,
+    rgba(196, 108, 70, 0.12) 46%,
+    transparent 72%
+  );
+  filter: blur(8px);
+}
+
+.valentine-frame-crest {
+  position: absolute;
+  left: 50%;
+  top: -1.1rem;
+  z-index: 4;
+  width: 2.6rem;
+  translate: -50% 0;
+  color: var(--vv-soft);
+  filter: drop-shadow(0 6px 12px rgba(4, 1, 2, 0.5));
+}
+
+.valentine-frame-crest-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.valentine-frame-body {
+  position: relative;
+  z-index: 1;
+  padding: clamp(0.7rem, 3vw, 0.95rem);
+  border-radius: 5px;
+  background:
+    linear-gradient(150deg, #f3e2bd 0%, #c9a86a 22%, #9a7444 46%, #e6ca93 70%, #b98f52 100%);
+  box-shadow:
+    0 32px 68px rgba(4, 1, 2, 0.6),
+    inset 0 1px 0 rgba(255, 246, 222, 0.6);
+}
+
+.valentine-frame-body::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(58, 22, 12, 0.36);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.valentine-frame-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 5px;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image: radial-gradient(rgba(58, 30, 16, 0.4) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
+.valentine-frame-pane {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 2px;
+  background:
+    radial-gradient(70% 56% at 50% 36%, rgba(110, 44, 40, 0.5) 0%, rgba(46, 16, 22, 0.72) 56%, #1a0a0e 100%);
+  box-shadow:
+    inset 0 0 46px rgba(255, 214, 168, 0.14),
+    inset 0 0 0 1px rgba(30, 10, 8, 0.5);
+}
+
+.valentine-frame-light {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 0;
+  width: 86%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 202, 0.5) 0%,
+    rgba(240, 184, 130, 0.22) 38%,
+    transparent 68%
+  );
+  filter: blur(4px);
+}
+
+.valentine-frame-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  z-index: 0;
+  width: 68%;
+  height: 40%;
+  translate: -50% 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 210, 160, 0.34), transparent 70%);
+  filter: blur(6px);
+}
+
+.valentine-frame-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.valentine-frame-mote {
+  position: absolute;
+  width: var(--mote-size, 2px);
+  height: var(--mote-size, 2px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 208, 0.95), rgba(231, 189, 142, 0.16) 62%, transparent 74%);
+  opacity: 0.4;
+  animation: valentine-mote var(--mote-dur, 9s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+@keyframes valentine-mote {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate(var(--mote-drift, 8px), -16px);
+    opacity: 0.72;
+  }
+}
+
+.valentine-frame-monogram {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.04em;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 12vw, 4rem);
+  letter-spacing: 0.01em;
+  color: #f9e7ca;
+  text-shadow:
+    0 1px 2px rgba(16, 2, 7, 0.9),
+    0 0 30px rgba(255, 214, 178, 0.3);
+  white-space: nowrap;
+}
+
+.valentine-frame-monogram i {
+  font-size: 0.56em;
+  color: var(--vv-soft);
+  padding: 0 0.06em;
+}
+
+.valentine-frame-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  z-index: 1;
+  width: 60%;
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, rgba(231, 203, 147, 0.5), transparent);
+}
+
+.valentine-frame-tag {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.7rem;
+  z-index: 4;
+  padding: 0.32rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.48rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--noir-900);
+  background: linear-gradient(135deg, #f1dfbd, #c9a86a);
+  border-radius: 1px;
+  box-shadow: 0 8px 20px rgba(4, 1, 2, 0.5);
+}
+
+.valentine-photo-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(1.8rem, 6vw, 2.6rem);
+}
+
+.valentine-photo-caption .micro {
+  font-size: 0.5rem;
+  letter-spacing: 0.24em;
+}
+
+.valentine-photo-note {
+  max-width: 22rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+  line-height: 1.4;
+  color: var(--ivory-soft);
+}
+
+.valentine-photo-note em {
+  color: var(--gold-pale);
+}
+
+/* ══ 5 · The finale ═════════════════════════════════════════ */
+
+.valentine-finale {
+  min-height: 128svh;
+  background: linear-gradient(
+    180deg,
+    #2c0914 0%,
+    #200710 32%,
+    #150509 62%,
+    #0e0408 100%
+  );
+}
+
+.valentine-finale-halo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 0;
+  width: min(128vw, 44rem);
+  aspect-ratio: 1 / 1.04;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 220, 176, 0.18) 0%,
+    rgba(150, 60, 74, 0.1) 44%,
+    transparent 70%
+  );
+}
+
+.valentine-finale-glow {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  z-index: 0;
+  width: min(112vw, 36rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 230, 196, 0.2) 0%,
+    transparent 66%
+  );
+}
+
+.valentine-finale-mark {
+  width: 3rem;
+  margin: 0 auto 0.4rem;
+  color: var(--vv-soft);
+  opacity: 0.92;
+}
+
+.valentine-finale-mark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ══ 6 · Motion states ═════════════════════════════════════ */
+
+[data-motion="enhanced"] .keepsake-heart-fill {
+  transform: translateY(108%);
+}
+
+[data-motion="reduced"] .keepsake-section {
+  height: auto;
+}
+
+[data-motion="reduced"] .keepsake-sticky {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+[data-motion="reduced"] .keepsake-cue,
+[data-motion="reduced"] .keepsake-word {
+  display: none;
+}
+
+[data-motion="reduced"] .keepsake-preface,
+[data-motion="reduced"] .keepsake-closer,
+[data-motion="reduced"] .keepsake-tie,
+[data-motion="reduced"] .keepsake-foot {
+  opacity: 1;
+  filter: none;
+}
+
+[data-motion="reduced"] .keepsake-heartwrap {
+  opacity: 1;
+  transform: none;
+}
+
+[data-motion="reduced"] .keepsake-heart-fill {
+  transform: translateY(0);
+}
+
+[data-motion="reduced"] .keepsake-heart-shine {
+  opacity: 0;
+}
+
+[data-motion="reduced"] .keepsake-heart-names {
+  opacity: 1;
+  filter: none;
+}
+
+[data-motion="reduced"] .keepsake-overflow {
+  opacity: 0.8;
+}
+
+[data-motion="reduced"] .keepsake-light {
+  opacity: 0.9;
+}
+
+[data-motion="reduced"] .keepsake-week {
+  opacity: 0.9;
+}
+
+/* ══ 7 · Wider screens ═════════════════════════════════════ */
+
+@media (min-width: 760px) {
+  .valentine-message-side,
+  .valentine-photo-side {
+    display: block;
+  }
+
+  .keepsake-preface {
+    font-size: 1.4rem;
+  }
+
+  .keepsake-scene {
+    width: min(40vw, 22rem);
+  }
+
+  .valentine-frame {
+    width: min(44vw, 20rem);
+  }
+}
+
+/* Short screens: keep the keepsake above the rail. */
+@media (max-height: 720px) {
+  .keepsake-sticky {
+    padding-top: calc(62px + env(safe-area-inset-top));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .keepsake-preface {
+    font-size: 0.95rem;
+  }
+
+  .keepsake-closer {
+    font-size: 1.15rem;
+  }
+
+  .keepsake-scene {
+    width: min(68vw, 19rem);
+  }
+}
+
+@media (max-width: 360px) {
+  .keepsake-scene {
+    width: min(84vw, 20rem);
+  }
+
+  .valentine-frame-monogram {
+    font-size: clamp(2.2rem, 13vw, 3.2rem);
+  }
+
+  .keepsake-heart-monogram {
+    font-size: clamp(1.5rem, 8vw, 2.2rem);
+  }
+}
