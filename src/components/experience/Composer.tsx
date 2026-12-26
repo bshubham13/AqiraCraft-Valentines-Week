@@ -259,7 +259,7 @@ export default function Composer({ data, onSubmit, onResetSample }: ComposerProp
                   <span className="scope-mark" aria-hidden="true" />
                   <span className="scope-copy">
                     <span className="scope-title">
-                      <span className="scope-num">01</span>
+                      <span className="scope-num">01 · 02</span>
                       One day, on its own
                     </span>
                     <span className="scope-sub">
@@ -273,7 +273,7 @@ export default function Composer({ data, onSubmit, onResetSample }: ComposerProp
             {form.scope === "single" ? (
               <fieldset className="day-picker">
                 <legend className="field-label">
-                  Choose the day <span>Only Rose is open in this preview</span>
+                  Choose the day <span>Rose and Propose are open in this preview</span>
                 </legend>
                 <div className="day-options">
                   {DAYS.map((day) => {

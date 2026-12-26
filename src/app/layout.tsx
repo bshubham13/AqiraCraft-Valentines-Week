@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import "@/styles/art.css";
 import "@/styles/rose-day.css";
+import "@/styles/propose-day.css";
 import "@/styles/composer.css";
 
 const fraunces = Fraunces({

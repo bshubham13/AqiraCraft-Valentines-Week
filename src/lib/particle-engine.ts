@@ -3,9 +3,17 @@ export type ParticleMode =
   | "gather"
   | "heart"
   | "initials"
+  | "halo"
+  | "ring"
   | "burst";
 
 export interface HeartStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface RingStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -46,6 +54,15 @@ interface HeartPoint {
   x: number;
   y: number;
   alpha: number;
+}
+
+interface RingSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  alpha: number;
+  weight: number;
 }
 
 interface Point {
@@ -106,6 +123,10 @@ export class ParticleEngine {
   };
   private heartPoints: HeartPoint[] = [];
 
+  private ringVariant: "ring" | "halo" = "ring";
+  private ringStyle: RingStyle = { centerY: 0.335, scale: 1.07, alpha: 0.95 };
+  private ringPoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -154,6 +175,11 @@ export class ParticleEngine {
   }
 
   private get heartBase(): number {
+    return this.isSmall ? 1100 : 1280;
+  }
+
+  private get ringBase(): number {
+    if (this.ringVariant === "halo") return this.isSmall ? 1000 : 1120;
     return this.isSmall ? 1100 : 1280;
   }
 
@@ -246,6 +272,7 @@ export class ParticleEngine {
     this._firstResize = true;
 
     this.buildHeartPoints();
+    this.buildRingPoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -264,6 +291,12 @@ export class ParticleEngine {
         break;
       case "heart":
         base = this.heartBase;
+        break;
+      case "halo":
+        base = lerp(this.ambientBase, this.ringBase, this.formation);
+        break;
+      case "ring":
+        base = this.ringBase;
         break;
       case "initials":
         base = Math.min(this.initialsBase, Math.max(120, this.initialsPoints.length));
@@ -365,6 +398,115 @@ export class ParticleEngine {
     const spread = Math.min(Math.max(1, active), len);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
     return this.heartPoints[mapped];
+  }
+
+  private ringPointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.ringPoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.min(Math.max(1, active), len);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.ringPoints[mapped];
+  }
+
+  /*
+   * Ring and halo formations. Local design space is 250 units tall: a circular
+   * solitaire band with a brilliant-cut stone for the finale, or a thin luminous
+   * circle for the proposal chapter. Adaptive halving is mapped across the whole
+   * sampled shape so the formation never thins into a partial arc.
+   */
+  private buildRingPoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.ringBase;
+    const unit = Math.min(this.w * 0.76, this.h * 0.46) * this.ringStyle.scale;
+    const s = unit / 250;
+    const cx = this.w / 2;
+    const cy = this.h * this.ringStyle.centerY;
+    const halo = this.ringVariant === "halo";
+    const points: HeartPoint[] = [];
+
+    const writeCircle = (
+      radius: number,
+      yc: number,
+      alpha: number,
+      n: number,
+      jitter: number,
+    ) => {
+      for (let k = 0; k < n; k += 1) {
+        const angle = (k / Math.max(1, n)) * TAU;
+        const j = jitter * (0.5 + hash(k * 2.39 + radius) * 0.5);
+        const lx = Math.cos(angle) * radius + (hash(k * 1.73 + 1.1) - 0.5) * j;
+        const ly = yc + Math.sin(angle) * radius + (hash(k * 3.19 + 2.3) - 0.5) * j;
+        points.push({
+          x: cx + lx * s,
+          y: cy + ly * s,
+          alpha:
+            alpha *
+            (halo
+              ? 0.68 + hash(k * 4.11 + 3.2) * 0.32
+              : 0.78 + hash(k * 4.11 + 3.2) * 0.22),
+        });
+      }
+    };
+
+    if (halo) {
+      const c1 = Math.round(count * 0.55);
+      const c2 = Math.round(count * 0.28);
+      writeCircle(94, 0, 0.96, c1, 0.7);
+      writeCircle(82, 0, 0.5, c2, 0.6);
+      writeCircle(104, 0, 0.34, count - c1 - c2, 0.7);
+    } else {
+      const c1 = Math.round(count * 0.42);
+      const c2 = Math.round(count * 0.18);
+      writeCircle(90, 34, 1, c1, 1.35);
+      writeCircle(77, 34, 0.52, c2, 1.1);
+
+      const segments: RingSegment[] = [
+        { x1: -48, y1: -66, x2: 48, y2: -66, alpha: 0.95, weight: 1.3 },
+        { x1: -48, y1: -66, x2: -26, y2: -112, alpha: 1, weight: 1.6 },
+        { x1: -26, y1: -112, x2: 26, y2: -112, alpha: 1, weight: 1.5 },
+        { x1: 26, y1: -112, x2: 48, y2: -66, alpha: 1, weight: 1.6 },
+        { x1: -48, y1: -66, x2: 0, y2: -30, alpha: 0.94, weight: 1.9 },
+        { x1: 48, y1: -66, x2: 0, y2: -30, alpha: 0.94, weight: 1.9 },
+        { x1: -26, y1: -112, x2: -10, y2: -66, alpha: 0.58, weight: 1.05 },
+        { x1: 26, y1: -112, x2: 10, y2: -66, alpha: 0.58, weight: 1.05 },
+        { x1: -26, y1: -112, x2: 0, y2: -66, alpha: 0.48, weight: 1.05 },
+        { x1: 26, y1: -112, x2: 0, y2: -66, alpha: 0.48, weight: 1.05 },
+        { x1: -48, y1: -66, x2: 0, y2: -88, alpha: 0.46, weight: 1.05 },
+        { x1: 48, y1: -66, x2: 0, y2: -88, alpha: 0.46, weight: 1.05 },
+        { x1: 0, y1: -66, x2: 0, y2: -30, alpha: 0.36, weight: 0.85 },
+      ];
+      const totalWeight = segments.reduce((sum, seg) => sum + seg.weight, 0);
+      const n = count - c1 - c2;
+
+      for (let k = 0; k < n; k += 1) {
+        const target = ((k + 0.5) / Math.max(1, n)) * totalWeight;
+        let walked = 0;
+        let chosen = segments[segments.length - 1];
+        let local = 0;
+        for (let sIndex = 0; sIndex < segments.length; sIndex += 1) {
+          const seg = segments[sIndex];
+          if (target <= walked + seg.weight || sIndex === segments.length - 1) {
+            chosen = seg;
+            local = clamp((target - walked) / seg.weight, 0, 1);
+            break;
+          }
+          walked += seg.weight;
+        }
+        const jitter = 0.85;
+        const lx =
+          lerp(chosen.x1, chosen.x2, local) + (hash(k * 2.73 + 4.4) - 0.5) * jitter;
+        const ly =
+          lerp(chosen.y1, chosen.y2, local) + (hash(k * 5.17 + 6.6) - 0.5) * jitter;
+        points.push({
+          x: cx + lx * s,
+          y: cy + ly * s,
+          alpha: chosen.alpha * (0.8 + hash(k * 3.41 + 7.7) * 0.2),
+        });
+      }
+    }
+
+    this.ringPoints = points;
   }
 
   private buildInitialsPoints(): void {
@@ -477,15 +619,32 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "initials") this.renderStatic();
   }
 
+  setRingStyle(style: Partial<RingStyle>, variant: "ring" | "halo" = "ring"): void {
+    this.ringVariant = variant;
+    this.ringStyle = { ...this.ringStyle, ...style };
+    this.buildRingPoints();
+    if (this.reduced && (this.mode === "ring" || this.mode === "halo")) this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
-    if (this.reduced && this.mode === "gather") this.renderStatic();
+    if (this.reduced && (this.mode === "gather" || this.mode === "halo")) {
+      this.renderStatic();
+    }
   }
 
   setMode(mode: ParticleMode): void {
     if (mode === "burst") return;
     this.mode = mode;
     if (mode === "gather") this.formation = 0;
+    if (mode === "halo") {
+      this.formation = 0;
+      this.ringVariant = "halo";
+      this.buildRingPoints();
+    } else if (mode === "ring") {
+      this.ringVariant = "ring";
+      this.buildRingPoints();
+    }
     if (mode === "heart") {
       this.heartStyle = { centerY: 0.335, scale: 0.78, alpha: 0.96 };
       this.buildHeartPoints();
@@ -622,6 +781,34 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.heartStyle.alpha * hp.alpha * shimmer;
               }
             }
+          } else if (mode === "halo") {
+            if (i < active) {
+              const rp = this.ringPointAt(i, active);
+              if (rp) {
+                const form = this.formation;
+                p.tx = lerp(ambient.x, rp.x + Math.sin(timeSeconds * 0.58 + p.phase) * 1.5, form);
+                p.ty = lerp(ambient.y, rp.y + Math.cos(timeSeconds * 0.52 + p.phase) * 1.5, form);
+                p.pull = 0.03 + form * 0.026;
+                const breath = 0.82 + 0.18 * Math.sin(timeSeconds * p.twSpeed * 0.78 + p.phase);
+                desired = lerp(
+                  p.baseAlpha * 0.68,
+                  p.baseAlpha * this.ringStyle.alpha * rp.alpha,
+                  form,
+                ) * breath;
+              }
+            }
+          } else if (mode === "ring") {
+            if (i < active) {
+              const rp = this.ringPointAt(i, active);
+              if (rp) {
+                p.tx = rp.x + Math.sin(timeSeconds * 0.64 + p.phase) * 1.2;
+                p.ty = rp.y + Math.cos(timeSeconds * 0.56 + p.phase) * 1.2;
+                p.pull = 0.052;
+                const shimmer =
+                  0.7 + 0.3 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.ringStyle.alpha * rp.alpha * shimmer;
+              }
+            }
           } else if (mode === "initials") {
             if (i < active && hasInitials) {
               const ip = initialsPoints[i % initialsPoints.length];
@@ -642,7 +829,11 @@ export class ParticleEngine {
       }
 
       if (advance) {
-        const fade = clamp((mode === "initials" || mode === "heart" ? 0.065 : 0.085) * f, 0, 0.6);
+        const fade = clamp(
+          (mode === "initials" || mode === "heart" || mode === "ring" ? 0.065 : 0.085) * f,
+          0,
+          0.6,
+        );
         p.alpha += (desired - p.alpha) * fade;
       }
     }
@@ -698,6 +889,13 @@ export class ParticleEngine {
         x = lerp(x, hp.x, form);
         y = lerp(y, hp.y, form);
         alpha = p.baseAlpha * this.heartStyle.alpha * hp.alpha * form + p.baseAlpha * 0.3 * (1 - form);
+      } else if (mode === "ring" || mode === "halo") {
+        const rp = this.ringPointAt(i, active);
+        if (rp) {
+          x = rp.x;
+          y = rp.y;
+          alpha = p.baseAlpha * this.ringStyle.alpha * rp.alpha * 0.92;
+        }
       } else if (mode === "initials" && initialsPoints.length > 0) {
         const ip = initialsPoints[i % initialsPoints.length];
         x = ip.x;
@@ -718,6 +916,7 @@ export class ParticleEngine {
     this.destroyed = true;
     this.particles = [];
     this.heartPoints = [];
+    this.ringPoints = [];
     this.initialsPoints = [];
   }
 }

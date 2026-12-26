@@ -92,11 +92,11 @@ export function SealedDayOverlay({ day, receiver, onClose }: SealedDayOverlayPro
           </p>
           <p className="overlay-note" id="sealed-overlay-note">
             Every day has its own pages, kept closed until its own moment. In
-            this preview, only Rose Day is open.
+            this preview, Rose and Propose Days are open.
           </p>
         </div>
         <button type="button" className="btn btn--ghost" onClick={onClose}>
-          Back to Rose Day
+          Back to the week
         </button>
       </div>
 
@@ -158,8 +158,8 @@ export function FutureDay({
 
         <p className="future-copy">
           A single day, kept under wax. This is how <em>{day.name} Day</em>{" "}
-          arrives — closed, quiet, complete in itself. In this preview, only
-          Rose Day is open.
+          arrives — closed, quiet, complete in itself. In this preview, Rose and
+          Propose Days are open.
         </p>
         <p className="future-from micro micro--dim">
           For {receiver} · from {giver}
@@ -167,7 +167,7 @@ export function FutureDay({
 
         <div className="future-actions">
           <button type="button" className="btn btn--gold" onClick={onSeeRoseSample}>
-            See the Rose Day sample
+            See the sample journey
           </button>
           <button type="button" className="link-quiet" onClick={onEdit}>
             Edit the gift

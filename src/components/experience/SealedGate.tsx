@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Envelope from "@/components/art/Envelope";
 import { gsap } from "@/lib/gsap";
-import { initialOf } from "@/lib/journey";
-import type { JourneyData } from "@/lib/journey";
+import { ROSE_DAY, initialOf } from "@/lib/journey";
+import type { DayInfo, JourneyData } from "@/lib/journey";
 import type { ParticleEngine } from "@/lib/particle-engine";
 
 interface SealedGateProps {
   data: JourneyData;
+  day?: DayInfo;
   engineRef: { current: ParticleEngine | null };
   reduced: boolean;
   onOpen: () => void;
@@ -16,6 +17,7 @@ interface SealedGateProps {
 
 export default function SealedGate({
   data,
+  day,
   engineRef,
   reduced,
   onOpen,
@@ -23,6 +25,7 @@ export default function SealedGate({
   const rootRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const [opening, setOpening] = useState(false);
+  const info = day ?? ROSE_DAY;
 
   useEffect(() => {
     return () => {
@@ -103,7 +106,7 @@ export default function SealedGate({
         Private delivery
       </span>
       <span className="sealed-corner sealed-corner--tr micro micro--dim" aria-hidden="true">
-        01 / 08
+        {info.number} / 08
       </span>
       <span className="sealed-corner sealed-corner--bl micro micro--dim" aria-hidden="true">
         Sealed in wax
@@ -113,7 +116,9 @@ export default function SealedGate({
       </span>
 
       <div className="sealed-inner">
-        <p className="sealed-day micro micro--gold">07 February · Rose Day</p>
+        <p className="sealed-day micro micro--gold">
+          {info.date} · {info.name} Day
+        </p>
         <h1 className="sealed-title" id="sealed-title">
           For <em>{data.receiver}</em>
         </h1>
@@ -123,7 +128,7 @@ export default function SealedGate({
           className="envelope-button"
           onClick={handleOpen}
           disabled={opening}
-          aria-label={`Open the sealed Rose Day letter for ${data.receiver}`}
+          aria-label={`Open the sealed ${info.name} Day letter for ${data.receiver}`}
         >
           <Envelope recipient={data.receiver} sealGlyph={initialOf(data.giver, "A")} />
         </button>
@@ -134,7 +139,7 @@ export default function SealedGate({
           <span className="tap-rule tap-rule--right" aria-hidden="true" />
         </p>
         <p className="sealed-from micro micro--dim">
-          A Rose Day letter, sealed by hand · from {data.giver}
+          A {info.name} Day letter, sealed by hand · from {data.giver}
         </p>
       </div>
     </main>

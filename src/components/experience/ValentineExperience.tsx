@@ -5,6 +5,8 @@ import Lenis from "lenis";
 import Chrome from "./Chrome";
 import Composer from "./Composer";
 import ParticleCanvas from "./ParticleCanvas";
+import ProposeGate from "./ProposeGate";
+import ProposeJourney from "./ProposeJourney";
 import RoseJourney from "./RoseJourney";
 import SealedGate from "./SealedGate";
 import { FutureDay, SealedDayOverlay } from "./SealedFuture";
@@ -39,6 +41,7 @@ function SiteFooter() {
 export default function ValentineExperience() {
   const [data, setData] = useState<JourneyData>(SAMPLE_JOURNEY);
   const [phase, setPhase] = useState<Phase>("gate");
+  const [currentDay, setCurrentDay] = useState(1);
   const [overlayDay, setOverlayDay] = useState<number | null>(null);
   const [pendingScroll, setPendingScroll] = useState<string | null>(null);
   const [motionMode, setMotionMode] = useState<MotionMode>("loading");
@@ -46,9 +49,9 @@ export default function ValentineExperience() {
   const engineRef = useRef<ParticleEngine | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const isRoseJourney = data.scope === "journey" || data.day === 1;
-  const activeDay = overlayDay ?? (data.scope === "single" ? data.day : 1);
+  const activeDay = overlayDay ?? currentDay;
   const overlayInfo = overlayDay ? dayInfo(overlayDay) : null;
+  const gateInfo = dayInfo(currentDay);
 
   /* Reduced-motion preference is resolved before any motion is wired. */
   useEffect(() => {
@@ -183,28 +186,42 @@ export default function ValentineExperience() {
   const handleSelectDay = useCallback(
     (day: number) => {
       const info = dayInfo(day);
-      if (info.built) {
-        setOverlayDay(null);
-        if (phase === "journey") {
-          if (lenisRef.current) lenisRef.current.scrollTo(0, { duration: 1.1 });
-          else window.scrollTo({ top: 0, behavior: "auto" });
-        }
+      if (!info.built) {
+        setOverlayDay(day);
         return;
       }
-      setOverlayDay(day);
+      setOverlayDay(null);
+
+      if (phase === "journey") {
+        if (day === currentDay) {
+          if (lenisRef.current) lenisRef.current.scrollTo(0, { duration: 1.1 });
+          else window.scrollTo({ top: 0, behavior: "auto" });
+          return;
+        }
+        setCurrentDay(day);
+        setPendingScroll(null);
+        setPhase("gate");
+        engineRef.current?.setMode("ambient");
+        return;
+      }
+
+      setCurrentDay(day);
+      setPendingScroll(null);
+      if (phase === "future") setPhase("gate");
+      window.scrollTo(0, 0);
     },
-    [phase],
+    [currentDay, phase],
   );
 
   const handleGateOpen = useCallback(() => {
     setOverlayDay(null);
     setPendingScroll(null);
-    if (data.scope === "single" && data.day !== 1) {
+    if (!dayInfo(currentDay).built) {
       setPhase("future");
     } else {
       setPhase("journey");
     }
-  }, [data.day, data.scope]);
+  }, [currentDay]);
 
   const handleCompose = useCallback(() => {
     setOverlayDay(null);
@@ -222,6 +239,7 @@ export default function ValentineExperience() {
     setData(next);
     setOverlayDay(null);
     setPendingScroll(null);
+    setCurrentDay(next.scope === "single" ? next.day : 1);
     setPhase("gate");
   }, []);
 
@@ -231,12 +249,13 @@ export default function ValentineExperience() {
 
   const handleSeeRoseSample = useCallback(() => {
     setData(SAMPLE_JOURNEY);
+    setCurrentDay(1);
     setOverlayDay(null);
     setPendingScroll(null);
     setPhase("gate");
   }, []);
 
-  const futureDay = dayInfo(data.day);
+  const futureDay = dayInfo(currentDay);
 
   return (
     <div
@@ -263,13 +282,24 @@ export default function ValentineExperience() {
       />
 
       {phase === "gate" ? (
-        <SealedGate
-          key={`gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}`}
-          data={data}
-          engineRef={engineRef}
-          reduced={motionMode === "reduced"}
-          onOpen={handleGateOpen}
-        />
+        currentDay === 2 ? (
+          <ProposeGate
+            key={`propose-gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}`}
+            data={data}
+            engineRef={engineRef}
+            reduced={motionMode === "reduced"}
+            onOpen={handleGateOpen}
+          />
+        ) : (
+          <SealedGate
+            key={`gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}-${currentDay}`}
+            data={data}
+            day={gateInfo}
+            engineRef={engineRef}
+            reduced={motionMode === "reduced"}
+            onOpen={handleGateOpen}
+          />
+        )
       ) : null}
 
       {phase === "future" ? (
@@ -284,8 +314,17 @@ export default function ValentineExperience() {
 
       {phase === "journey" ? (
         <main id="main-content" className="journey-shell">
-          {isRoseJourney ? (
+          {currentDay === 1 ? (
             <RoseJourney
+              data={data}
+              engineRef={engineRef}
+              motionMode={motionMode}
+              onReplay={handleReplay}
+              onCompose={handleCompose}
+            />
+          ) : null}
+          {currentDay === 2 ? (
+            <ProposeJourney
               data={data}
               engineRef={engineRef}
               motionMode={motionMode}
