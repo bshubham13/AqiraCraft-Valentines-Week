@@ -9,6 +9,7 @@ export type ParticleMode =
   | "teddy"
   | "seal"
   | "embrace"
+  | "flame"
   | "burst";
 
 export interface HeartStyle {
@@ -42,6 +43,12 @@ export interface SealStyle {
 }
 
 export interface EmbraceStyle {
+  centerY: number;
+  scale: number;
+  alpha: number;
+}
+
+export interface FlameStyle {
   centerY: number;
   scale: number;
   alpha: number;
@@ -167,6 +174,9 @@ export class ParticleEngine {
   private embraceStyle: EmbraceStyle = { centerY: 0.5, scale: 1.04, alpha: 0.9 };
   private embracePoints: HeartPoint[] = [];
 
+  private flameStyle: FlameStyle = { centerY: 0.5, scale: 1.04, alpha: 0.9 };
+  private flamePoints: HeartPoint[] = [];
+
   private initialsStyle: InitialsStyle = { text: "A & M", alpha: 0.22, centerY: 0.48, widthFactor: 0.58 };
   private initialsPoints: Point[] = [];
 
@@ -237,6 +247,10 @@ export class ParticleEngine {
 
   private get embraceBase(): number {
     return this.isSmall ? 1060 : 1220;
+  }
+
+  private get flameBase(): number {
+    return this.isSmall ? 1040 : 1180;
   }
 
   private get initialsBase(): number {
@@ -333,6 +347,7 @@ export class ParticleEngine {
     this.buildTeddyPoints();
     this.buildSealPoints();
     this.buildEmbracePoints();
+    this.buildFlamePoints();
     this.buildInitialsPoints();
 
     if (this.reduced) {
@@ -369,6 +384,9 @@ export class ParticleEngine {
         break;
       case "embrace":
         base = this.embraceBase;
+        break;
+      case "flame":
+        base = this.flameBase;
         break;
       case "initials":
         base = this.initialsBase;
@@ -510,6 +528,14 @@ export class ParticleEngine {
     const spread = Math.max(1, active);
     const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
     return this.embracePoints[mapped];
+  }
+
+  private flamePointAt(index: number, active: number): HeartPoint | undefined {
+    const len = this.flamePoints.length;
+    if (len === 0) return undefined;
+    const spread = Math.max(1, active);
+    const mapped = Math.min(len - 1, Math.floor((index / spread) * len));
+    return this.flamePoints[mapped];
   }
 
   private initialsPointAt(index: number, active: number): Point | undefined {
@@ -908,6 +934,94 @@ export class ParticleEngine {
     this.embracePoints = points;
   }
 
+  /*
+   * The flame: the two candle lights of the day, at last become one — a single
+   * tall teardrop of warm light with a bright inner core, a low base haze and a
+   * few embers drifting up from the tip. Pointed at the crown, widest a little
+   * below the middle, closing to the wick. Distinct from the ring and the seal
+   * by being a flame you could almost warm your hands on.
+   */
+  private buildFlamePoints(): void {
+    if (this.w < 2 || this.h < 2) return;
+
+    const count = this.flameBase;
+    const unit = Math.min(this.w * 0.8, this.h * 0.5) * this.flameStyle.scale;
+    const s = unit / 300;
+    const R = 140;
+    const cx = this.w / 2;
+    const cy = this.h * this.flameStyle.centerY;
+    const points: HeartPoint[] = [];
+
+    const W = R * 0.62;
+    const yTop = -0.62 * R;
+    const yBot = 0.52 * R;
+    /* A teardrop: narrow at the crown, widening to about three-fifths down,
+       then drawing back to the wick. */
+    const shape = (f: number) => Math.sin(Math.PI * Math.pow(clamp(f, 0, 1), 1.32));
+
+    const rim = Math.round(count * 0.42);
+    const core = Math.round(count * 0.26);
+    const haze = count - rim - core;
+
+    /* The bright silhouette, right side down and left side up. */
+    const rightN = Math.round(rim / 2);
+    for (let k = 0; k < rightN; k += 1) {
+      const f = (k + 0.5) / rightN;
+      const hw = W * shape(f) + (hash(k * 1.7 + 0.5) - 0.5) * 1.8;
+      points.push({
+        x: cx + hw * s,
+        y: cy + (yTop + f * (yBot - yTop)) * s,
+        alpha: 0.8 + hash(k + 2.3) * 0.2,
+      });
+    }
+    for (let k = 0; k < rim - rightN; k += 1) {
+      const f = 1 - (k + 0.5) / (rim - rightN);
+      const hw = W * shape(f) + (hash(k * 1.9 + 3.1) - 0.5) * 1.8;
+      points.push({
+        x: cx - hw * s,
+        y: cy + (yTop + f * (yBot - yTop)) * s,
+        alpha: 0.8 + hash(k + 4.7) * 0.2,
+      });
+    }
+
+    /* The inner core, a smaller flame burning up inside the first. */
+    const coreW = W * 0.5;
+    const cTop = yTop + 0.34 * (yBot - yTop);
+    const cBot = yBot - 0.02 * (yBot - yTop);
+    for (let k = 0; k < core; k += 1) {
+      const f = hash(k * 3.7 + 1.2);
+      const hw = coreW * shape(f) * Math.sqrt(hash(k * 2.3 + 0.8));
+      const side = hash(k * 5.1 + 2.4) < 0.5 ? 1 : -1;
+      points.push({
+        x: cx + side * hw * s,
+        y: cy + (cTop + f * (cBot - cTop)) * s,
+        alpha: 0.9 + hash(k + 6.1) * 0.2,
+      });
+    }
+
+    /* A low haze at the wick, and a few embers lifting off the crown. */
+    for (let k = 0; k < haze; k += 1) {
+      if (k % 5 === 0) {
+        const rise = hash(k * 4.4 + 1.1);
+        points.push({
+          x: cx + (hash(k * 2.2 + 2.2) - 0.5) * W * 0.5 * s,
+          y: cy + (yTop - 0.05 * R - rise * 0.5 * R) * s,
+          alpha: 0.3 + hash(k + 1.9) * 0.4,
+        });
+      } else {
+        const rad = Math.sqrt(hash(k * 3.3 + 2.7)) * W * 1.35;
+        const ang = hash(k * 5.9 + 4.2) * TAU;
+        points.push({
+          x: cx + Math.cos(ang) * rad * s,
+          y: cy + (yBot - 0.05 * R) * s + Math.sin(ang) * rad * 0.42 * s,
+          alpha: 0.14 + (1 - rad / (W * 1.35)) * 0.24 + hash(k + 8.3) * 0.08,
+        });
+      }
+    }
+
+    this.flamePoints = points;
+  }
+
   private buildInitialsPoints(): void {
     const text = (this.initialsStyle.text || "A & M").trim();
     if (!text) {
@@ -1049,6 +1163,12 @@ export class ParticleEngine {
     if (this.reduced && this.mode === "embrace") this.renderStatic();
   }
 
+  setFlameStyle(style: Partial<FlameStyle>): void {
+    this.flameStyle = { ...this.flameStyle, ...style };
+    this.buildFlamePoints();
+    if (this.reduced && this.mode === "flame") this.renderStatic();
+  }
+
   setFormation(value: number): void {
     this.formation = clamp(value, 0, 1);
     if (this.reduced && (this.mode === "gather" || this.mode === "halo" || this.mode === "cocoa")) {
@@ -1083,6 +1203,9 @@ export class ParticleEngine {
     }
     if (mode === "embrace") {
       this.buildEmbracePoints();
+    }
+    if (mode === "flame") {
+      this.buildFlamePoints();
     }
     if (this.reduced) this.renderStatic();
   }
@@ -1285,6 +1408,19 @@ export class ParticleEngine {
                 desired = p.baseAlpha * this.embraceStyle.alpha * ep.alpha * shimmer * breath;
               }
             }
+          } else if (mode === "flame") {
+            if (i < active) {
+              const fp = this.flamePointAt(i, active);
+              if (fp) {
+                p.tx = fp.x + Math.sin(timeSeconds * 0.5 + p.phase) * 1.1;
+                p.ty = fp.y + Math.cos(timeSeconds * 0.42 + p.phase) * 1.1;
+                p.pull = 0.05;
+                const flicker = 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(timeSeconds * 2.4 + p.phase * 0.6));
+                const shimmer =
+                  0.74 + 0.26 * (0.5 + 0.5 * Math.sin(timeSeconds * p.twSpeed + p.phase));
+                desired = p.baseAlpha * this.flameStyle.alpha * fp.alpha * shimmer * flicker;
+              }
+            }
           } else if (mode === "ring") {
             if (i < active) {
               const rp = this.ringPointAt(i, active);
@@ -1425,6 +1561,13 @@ export class ParticleEngine {
           y = ep.y;
           alpha = p.baseAlpha * this.embraceStyle.alpha * ep.alpha * 0.92;
         }
+      } else if (mode === "flame") {
+        const fp = this.flamePointAt(i, active);
+        if (fp) {
+          x = fp.x;
+          y = fp.y;
+          alpha = p.baseAlpha * this.flameStyle.alpha * fp.alpha * 0.92;
+        }
       }
 
       const drawSize = p.size * 4.4;
@@ -1445,6 +1588,7 @@ export class ParticleEngine {
     this.teddyPoints = [];
     this.sealPoints = [];
     this.embracePoints = [];
+    this.flamePoints = [];
     this.initialsPoints = [];
   }
 }

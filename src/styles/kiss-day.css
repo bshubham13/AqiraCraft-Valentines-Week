@@ -1,0 +1,1326 @@
+/* ─────────────────────────────────────────────────────────────
+   Kiss Day · Day 07 · 13 February
+   Closeness chosen — two candles on a dark table whose flames lean
+   together, hesitate, meet in one flame, and leave a kiss on the
+   breath-fogged glass. Palette: burgundy-noir, champagne gold,
+   warm amber, ivory, and a sparing rose.
+   ───────────────────────────────────────────────────────────── */
+
+.kiss-journey,
+.kiss-gate {
+  --kiss-amber: #e8bd8a;
+  --kiss-amber-bright: #fbdfae;
+  --kiss-wine: #7c1e34;
+  --kiss-wine-deep: #4a1020;
+  --kiss-rose: #c9707a;
+  --kiss-ink: #f3e6d8;
+  --kiss-dim: #c2ad98;
+  --kiss-soft: #e7cb93;
+}
+
+/* ══ 1 · The gate — clearing a breath from the glass ═════════ */
+
+.kiss-gate {
+  background:
+    radial-gradient(70% 54% at 50% 46%, rgba(150, 66, 74, 0.32) 0%, transparent 66%),
+    linear-gradient(168deg, #0b0407 0%, #190711 32%, #26101a 60%, #180b12 86%, #0a0608 100%);
+}
+
+.kiss-gate-warm {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(120vw, 40rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 186, 0.22) 0%,
+    rgba(201, 112, 122, 0.14) 40%,
+    transparent 68%
+  );
+  filter: blur(2px);
+}
+
+.kiss-gate-button {
+  display: block;
+  width: min(72vw, 18rem);
+  margin: 0 auto;
+  animation: gate-rise 1s var(--ease-out-expo) 0.2s backwards;
+  border-radius: 4px;
+  transition: transform 0.5s var(--ease-soft);
+}
+
+.kiss-gate-button:hover {
+  transform: translateY(-3px);
+}
+
+.kiss-gate-button:disabled {
+  cursor: progress;
+}
+
+.kiss-gate-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  overflow: hidden;
+  border-radius: 4px;
+  isolation: isolate;
+  box-shadow:
+    0 30px 70px rgba(4, 1, 2, 0.6),
+    inset 0 1px 0 rgba(247, 220, 174, 0.1);
+}
+
+.kiss-gate-spill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  background:
+    radial-gradient(56% 50% at 50% 46%, rgba(255, 232, 196, 0.92) 0%, rgba(231, 189, 142, 0.34) 44%, transparent 74%),
+    linear-gradient(180deg, #3a1420 0%, #5a2320 60%, #180a10 100%);
+}
+
+.kiss-gate-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(60% 46% at 50% 44%, rgba(120, 60, 56, 0.5) 0%, rgba(48, 20, 26, 0.7) 62%, #1a0a10 100%),
+    linear-gradient(120deg, rgba(255, 236, 208, 0.08) 0%, transparent 40%, rgba(255, 236, 208, 0.05) 70%, transparent 100%);
+}
+
+.kiss-gate-kiss {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 2;
+  width: 48%;
+  translate: -50% -50%;
+  color: var(--kiss-rose);
+  filter: drop-shadow(0 0 18px rgba(201, 112, 122, 0.5));
+  opacity: 1;
+}
+
+.kiss-gate-kiss-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-gate-flame {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  z-index: 3;
+  width: 15%;
+  translate: -50% 0;
+  color: var(--kiss-amber-bright);
+  filter: drop-shadow(0 0 16px rgba(255, 210, 160, 0.6));
+}
+
+.kiss-gate-flame-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-gate-fog {
+  position: absolute;
+  inset: -8%;
+  z-index: 4;
+  opacity: 0.8;
+  border-radius: 4px;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 34% at 42% 38%, rgba(255, 246, 232, 0.5) 0%, transparent 60%),
+    radial-gradient(52% 44% at 62% 64%, rgba(255, 240, 224, 0.4) 0%, transparent 64%),
+    radial-gradient(70% 60% at 50% 50%, rgba(240, 226, 220, 0.22) 0%, transparent 78%);
+  filter: blur(1.5px);
+  mix-blend-mode: screen;
+}
+
+.kiss-gate-rim {
+  position: absolute;
+  inset: 5px;
+  z-index: 5;
+  border: 1px solid rgba(201, 168, 106, 0.3);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.kiss-gate-open {
+  margin: 0.1rem 0 0.5rem;
+  font-size: 0.5rem;
+  letter-spacing: 0.24em;
+  opacity: 0;
+}
+
+/* ══ 2 · The nearness — two flames closing ═══════════════════ */
+
+.kiss-section {
+  position: relative;
+  z-index: 1;
+  height: 232svh;
+  background: linear-gradient(
+    180deg,
+    #0a0407 0%,
+    #1b0812 16%,
+    #2a0f18 38%,
+    #291018 56%,
+    #1a0a10 78%,
+    #090607 100%
+  );
+}
+
+.kiss-sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  padding: calc(74px + env(safe-area-inset-top)) var(--gutter)
+    calc(92px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.kiss-light {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 0;
+  width: min(150vw, 62rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 188, 0.3) 0%,
+    rgba(214, 138, 96, 0.14) 30%,
+    rgba(140, 52, 54, 0.08) 50%,
+    transparent 70%
+  );
+}
+
+.kiss-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(
+    128% 94% at 50% 46%,
+    transparent 40%,
+    rgba(7, 4, 7, 0.44) 84%,
+    rgba(4, 3, 5, 0.74) 100%
+  );
+}
+
+.kiss-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kiss-mote {
+  position: absolute;
+  width: var(--mote-size, 2px);
+  height: var(--mote-size, 2px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 200, 0.95), rgba(231, 189, 142, 0.2) 60%, transparent 72%);
+  box-shadow: 0 0 8px rgba(255, 220, 176, 0.5);
+  opacity: 0.28;
+  animation: kiss-mote var(--mote-dur, 9s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+@keyframes kiss-mote {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.85);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate(var(--mote-drift, 8px), -20px) scale(1.1);
+    opacity: 0.7;
+  }
+}
+
+.kiss-word {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 1;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(6rem, 36vw, 20rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: rgba(243, 230, 216, 0.5);
+  opacity: 0.03;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.kiss-preface {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 4.2vw, 1.35rem);
+  color: rgba(243, 230, 216, 0.68);
+  letter-spacing: 0.01em;
+  opacity: 0.62;
+}
+
+.kiss-cue {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.6rem;
+  margin: 0.55rem 0 0;
+}
+
+.kiss-cue-rule {
+  width: 1.5rem;
+  height: 1px;
+  background: rgba(231, 203, 147, 0.5);
+}
+
+.kiss-stage {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0.3rem 0;
+}
+
+.kiss-table {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 7%;
+  z-index: 1;
+  height: 24%;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(255, 214, 170, 0.24) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(74, 26, 30, 0.72) 0%, rgba(36, 12, 16, 0.9) 60%, rgba(14, 6, 8, 0.96) 100%);
+  border-top: 1px solid rgba(231, 203, 147, 0.22);
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+  box-shadow: inset 0 14px 40px rgba(255, 214, 170, 0.08);
+}
+
+.kiss-glass {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  z-index: 2;
+  width: 58%;
+  height: 58%;
+  translate: -50% 0;
+  overflow: hidden;
+  border-radius: 46% 46% 6px 6px / 22% 22% 6px 6px;
+  border: 1px solid rgba(201, 168, 106, 0.28);
+  background:
+    radial-gradient(60% 44% at 50% 34%, rgba(110, 48, 48, 0.34) 0%, rgba(40, 16, 22, 0.5) 60%, rgba(18, 8, 12, 0.6) 100%);
+  box-shadow:
+    inset 0 0 40px rgba(255, 214, 168, 0.1),
+    0 20px 50px rgba(4, 1, 2, 0.4);
+  pointer-events: none;
+}
+
+.kiss-glass-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 30%, rgba(255, 244, 224, 0.14) 42%, transparent 52%),
+    linear-gradient(300deg, transparent 60%, rgba(255, 244, 224, 0.08) 70%, transparent 80%);
+}
+
+.kiss-glass-fog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 120%;
+  height: 100%;
+  translate: -50% -50%;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 40% at 44% 40%, rgba(255, 248, 236, 0.4) 0%, transparent 62%),
+    radial-gradient(56% 46% at 62% 62%, rgba(255, 240, 226, 0.3) 0%, transparent 64%);
+  filter: blur(2px);
+  mix-blend-mode: screen;
+}
+
+.kiss-glass-kiss {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 3;
+  width: 46%;
+  translate: -50% -50%;
+  color: var(--kiss-rose);
+  opacity: 0.92;
+  filter: drop-shadow(0 0 14px rgba(201, 112, 122, 0.45));
+}
+
+.kiss-glass-kiss-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-glass-own {
+  position: absolute;
+  right: 12%;
+  bottom: 14%;
+  z-index: 3;
+  width: 26%;
+  color: rgba(201, 112, 122, 0.9);
+  opacity: 0;
+  rotate: -14deg;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(201, 112, 122, 0.4));
+}
+
+.kiss-glass-own-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-section.is-kissed .kiss-glass-own {
+  opacity: 1;
+  animation: kiss-own-bloom 0.9s var(--ease-out-expo) both;
+}
+
+@keyframes kiss-own-bloom {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+    filter: blur(4px) drop-shadow(0 0 10px rgba(201, 112, 122, 0.4));
+  }
+  60% {
+    opacity: 1;
+    scale: 1.08;
+    filter: blur(0) drop-shadow(0 0 16px rgba(201, 112, 122, 0.6));
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0) drop-shadow(0 0 10px rgba(201, 112, 122, 0.4));
+  }
+}
+
+.kiss-stand {
+  position: absolute;
+  bottom: 11%;
+  z-index: 3;
+  width: 27%;
+}
+
+.kiss-stand--left {
+  left: 15%;
+}
+
+.kiss-stand--right {
+  right: 15%;
+}
+
+.kiss-glow {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  z-index: 0;
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 186, 0.34) 0%,
+    rgba(214, 138, 96, 0.14) 40%,
+    transparent 70%
+  );
+  filter: blur(3px);
+}
+
+.kiss-candle {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 26px rgba(4, 1, 2, 0.55));
+}
+
+.kiss-flame {
+  position: absolute;
+  left: 50%;
+  bottom: 76%;
+  z-index: 3;
+  width: 52%;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  color: var(--kiss-amber-bright);
+  filter: drop-shadow(0 0 18px rgba(255, 198, 138, 0.7));
+  will-change: transform, opacity;
+}
+
+.kiss-flame-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-meet {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 4;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 222, 0.95) 0%,
+    rgba(255, 214, 158, 0.5) 34%,
+    transparent 66%
+  );
+  filter: blur(2px);
+}
+
+.kiss-tapbtn {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  z-index: 5;
+  width: 58%;
+  height: 58%;
+  translate: -50% 0;
+  border: 0;
+  border-radius: 46% 46% 6px 6px / 22% 22% 6px 6px;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kiss-tapbtn:focus-visible {
+  outline: 1px solid rgba(231, 203, 147, 0.6);
+  outline-offset: -6px;
+}
+
+.kiss-closer {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.35rem, 5.6vw, 2.05rem);
+  line-height: 1.16;
+  color: var(--kiss-ink);
+}
+
+.kiss-closer em {
+  color: var(--kiss-soft);
+}
+
+.kiss-tie {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0;
+  color: rgba(243, 230, 216, 0.66);
+  letter-spacing: 0.2em;
+}
+
+.kiss-tie.is-done {
+  color: var(--kiss-soft);
+}
+
+.kiss-tie-rule {
+  width: 1.1rem;
+  height: 1px;
+  background: rgba(231, 203, 147, 0.5);
+}
+
+.kiss-foot {
+  position: relative;
+  z-index: 5;
+  margin: 0.4rem 0 0;
+}
+
+/* ══ 3 · The message — a breath clearing the card ════════════ */
+
+.kiss-message-section {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: clamp(4.5rem, 15vh, 7rem) var(--gutter);
+  background: linear-gradient(
+    180deg,
+    #0f060a 0%,
+    #1d0a12 30%,
+    #241018 58%,
+    #170a0f 100%
+  );
+}
+
+.kiss-message-warm {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: min(120vw, 40rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 222, 180, 0.16) 0%,
+    rgba(196, 108, 70, 0.1) 40%,
+    transparent 70%
+  );
+}
+
+.kiss-message-haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    116deg,
+    transparent 0 58px,
+    rgba(201, 168, 106, 0.03) 58px 59px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+}
+
+.kiss-message-side {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.22em;
+}
+
+.kiss-message-side--left {
+  left: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.kiss-message-side--right {
+  right: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%);
+}
+
+.kiss-message-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.kiss-message-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.53rem;
+  letter-spacing: 0.25em;
+}
+
+.kiss-message-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 8.4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--gold-pale);
+}
+
+.kiss-message-title em {
+  font-style: italic;
+  color: var(--ivory);
+}
+
+.kiss-note {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 30rem;
+  margin: clamp(1.6rem, 5vw, 2.4rem) auto 0;
+  padding: clamp(1.6rem, 6.2vw, 2.6rem);
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 168, 106, 0.3);
+  background: linear-gradient(
+    158deg,
+    rgba(64, 22, 34, 0.66) 0%,
+    rgba(32, 12, 18, 0.56) 56%,
+    rgba(20, 8, 12, 0.62) 100%
+  );
+  box-shadow:
+    0 30px 74px rgba(4, 1, 2, 0.55),
+    inset 0 1px 0 rgba(247, 220, 174, 0.12);
+}
+
+.kiss-note-edge {
+  position: absolute;
+  inset: 6px;
+  z-index: 1;
+  border: 1px solid rgba(201, 168, 106, 0.16);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.kiss-note-breath {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  width: 80%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 236, 0.5) 0%,
+    rgba(255, 240, 224, 0.18) 46%,
+    transparent 72%
+  );
+  filter: blur(3px);
+  mix-blend-mode: screen;
+}
+
+.kiss-note-body {
+  position: relative;
+  z-index: 3;
+}
+
+.kiss-note-para {
+  margin: 0 0 1.05em;
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 4.5vw, 1.4rem);
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.002em;
+  color: var(--ivory-soft);
+}
+
+.kiss-note-para:last-of-type {
+  margin-bottom: 0;
+}
+
+.kiss-note-para:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 3.1em;
+  line-height: 0.72;
+  color: var(--gold-pale);
+}
+
+.kiss-note-sign {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+}
+
+.kiss-note-sigrule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.6rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.kiss-note-siglabel {
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ivory-dim);
+}
+
+.kiss-note-sign em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  color: var(--gold-pale);
+}
+
+.kiss-note-mark {
+  position: absolute;
+  right: 0;
+  bottom: -0.2rem;
+  width: 3rem;
+  color: var(--kiss-rose);
+  opacity: 0.92;
+}
+
+.kiss-note-mark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-message-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0;
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+}
+
+.kiss-message-foot-mark {
+  width: 1.4rem;
+  height: 1.2rem;
+  color: var(--kiss-rose);
+}
+
+/* ══ 4 · The glass — a photograph, or just the two ═══════════ */
+
+.kiss-photo-section {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: clamp(4rem, 13vh, 6.5rem) var(--gutter) clamp(5rem, 16vh, 8rem);
+  background: linear-gradient(
+    180deg,
+    #120609 0%,
+    #210b13 34%,
+    #1c0a11 66%,
+    #0c0507 100%
+  );
+}
+
+.kiss-photo-ambient {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(126vw, 42rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 222, 180, 0.14) 0%,
+    rgba(124, 30, 52, 0.12) 44%,
+    transparent 72%
+  );
+}
+
+.kiss-photo-side {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.22em;
+}
+
+.kiss-photo-side--left {
+  left: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.kiss-photo-side--right {
+  right: clamp(1rem, 3vw, 2.4rem);
+  transform: translateY(-50%);
+}
+
+.kiss-photo-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.kiss-photo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.53rem;
+  letter-spacing: 0.25em;
+}
+
+.kiss-photo-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 8.4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ivory);
+}
+
+.kiss-photo-title em {
+  font-style: italic;
+  color: var(--gold-pale);
+}
+
+.kiss-photo-lede {
+  max-width: 27rem;
+  margin: 0.9rem auto 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ivory-dim);
+}
+
+.kiss-photo-figure {
+  margin: clamp(2rem, 6vw, 2.8rem) 0 0;
+}
+
+.kiss-frame {
+  position: relative;
+  width: var(--frame-w);
+  margin: 0 auto;
+  transform-style: preserve-3d;
+}
+
+.kiss-frame-halo {
+  position: absolute;
+  inset: -14%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(255, 224, 180, 0.24) 0%,
+    rgba(196, 108, 70, 0.12) 46%,
+    transparent 72%
+  );
+  filter: blur(8px);
+}
+
+.kiss-frame-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(255, 240, 210, 0.08) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
+.kiss-frame-oval {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 168, 106, 0.42);
+  background:
+    radial-gradient(66% 56% at 50% 36%, rgba(110, 44, 40, 0.5) 0%, rgba(46, 16, 22, 0.7) 56%, #1a0a0e 100%);
+  box-shadow:
+    0 34px 70px rgba(4, 1, 2, 0.6),
+    inset 0 0 60px rgba(255, 214, 168, 0.14);
+}
+
+.kiss-frame-light {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 0;
+  width: 84%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 202, 0.5) 0%,
+    rgba(240, 184, 130, 0.22) 38%,
+    transparent 68%
+  );
+  filter: blur(4px);
+}
+
+.kiss-frame-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  z-index: 0;
+  width: 68%;
+  height: 40%;
+  translate: -50% 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 210, 160, 0.32), transparent 70%);
+  filter: blur(6px);
+}
+
+.kiss-frame-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.kiss-frame-mote {
+  position: absolute;
+  width: var(--mote-size, 2px);
+  height: var(--mote-size, 2px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 208, 0.95), rgba(231, 189, 142, 0.16) 62%, transparent 74%);
+  opacity: 0.4;
+  animation: kiss-mote-f var(--mote-dur, 9s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+@keyframes kiss-mote-f {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate(var(--mote-drift, 8px), -16px);
+    opacity: 0.72;
+  }
+}
+
+.kiss-frame-monogram {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.04em;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 12vw, 4rem);
+  letter-spacing: 0.01em;
+  color: #f9e7ca;
+  text-shadow:
+    0 1px 2px rgba(16, 2, 7, 0.9),
+    0 0 30px rgba(255, 214, 178, 0.3);
+  white-space: nowrap;
+}
+
+.kiss-frame-monogram i {
+  font-size: 0.56em;
+  color: var(--kiss-soft);
+  padding: 0 0.06em;
+}
+
+.kiss-frame-kiss {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  z-index: 2;
+  width: 3.4rem;
+  translate: -50% 0;
+  color: var(--kiss-rose);
+  opacity: 0.85;
+}
+
+.kiss-frame-kiss-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiss-frame-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  z-index: 1;
+  width: 60%;
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, rgba(231, 203, 147, 0.5), transparent);
+}
+
+.kiss-frame-tag {
+  position: absolute;
+  right: 0.1rem;
+  bottom: -0.6rem;
+  z-index: 4;
+  padding: 0.32rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.48rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--noir-900);
+  background: linear-gradient(135deg, #f1dfbd, #c9a86a);
+  border-radius: 1px;
+  box-shadow: 0 8px 20px rgba(4, 1, 2, 0.5);
+}
+
+.kiss-photo-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(1.8rem, 6vw, 2.6rem);
+}
+
+.kiss-photo-caption .micro {
+  font-size: 0.5rem;
+  letter-spacing: 0.24em;
+}
+
+.kiss-photo-note {
+  max-width: 22rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+  line-height: 1.4;
+  color: var(--ivory-soft);
+}
+
+.kiss-photo-note em {
+  color: var(--gold-pale);
+}
+
+/* ══ 5 · The finale — the flame the two make ═════════════════ */
+
+.kiss-finale {
+  background: linear-gradient(
+    180deg,
+    #260d16 0%,
+    #1c0810 34%,
+    #14050a 64%,
+    #0e0408 100%
+  );
+}
+
+.kiss-finale-embers {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 0;
+  width: min(120vw, 40rem);
+  aspect-ratio: 1 / 1.05;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 220, 176, 0.14) 0%,
+    rgba(150, 60, 74, 0.08) 44%,
+    transparent 70%
+  );
+}
+
+.kiss-finale-glow {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  z-index: 0;
+  width: min(110vw, 34rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 230, 196, 0.16) 0%,
+    transparent 66%
+  );
+}
+
+.kiss-finale-mark {
+  width: 3rem;
+  margin: 0 auto 0.4rem;
+  color: var(--kiss-rose);
+  opacity: 0.9;
+}
+
+.kiss-finale-mark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ══ 6 · Motion states ─────────────────────────────────────── */
+
+[data-motion="reduced"] .kiss-section {
+  height: auto;
+}
+
+[data-motion="reduced"] .kiss-sticky {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+[data-motion="reduced"] .kiss-cue,
+[data-motion="reduced"] .kiss-word {
+  display: none;
+}
+
+[data-motion="reduced"] .kiss-name,
+[data-motion="reduced"] .kiss-closer,
+[data-motion="reduced"] .kiss-tie,
+[data-motion="reduced"] .kiss-foot,
+[data-motion="reduced"] .kiss-preface {
+  opacity: 1;
+  filter: none;
+}
+
+/* In the still version the flames already lean together and the kiss is left. */
+[data-motion="reduced"] .kiss-flame--left {
+  opacity: 1;
+  transform: rotate(30deg) translate(38px, 0);
+}
+
+[data-motion="reduced"] .kiss-flame--right {
+  opacity: 1;
+  transform: rotate(-30deg) translate(-38px, 0);
+}
+
+[data-motion="reduced"] .kiss-meet {
+  opacity: 0.6;
+}
+
+[data-motion="reduced"] .kiss-light {
+  opacity: 0.9;
+}
+
+[data-motion="reduced"] .kiss-glass-fog {
+  opacity: 0.8;
+}
+
+[data-motion="reduced"] .kiss-glass-kiss {
+  opacity: 1;
+}
+
+[data-motion="reduced"] .kiss-note-breath {
+  opacity: 0;
+}
+
+/* ══ 7 · Wider screens ─────────────────────────────────────── */
+
+@media (min-width: 760px) {
+  .kiss-stand {
+    width: 21%;
+  }
+
+  .kiss-stand--left {
+    left: 19%;
+  }
+
+  .kiss-stand--right {
+    right: 19%;
+  }
+
+  .kiss-glass {
+    width: 46%;
+    height: 60%;
+  }
+
+  .kiss-tapbtn {
+    width: 46%;
+    height: 60%;
+  }
+
+  .kiss-message-side,
+  .kiss-photo-side {
+    display: block;
+  }
+
+  .kiss-preface {
+    font-size: 1.4rem;
+  }
+
+  .kiss-frame {
+    width: min(46vw, 21rem);
+  }
+}
+
+/* Short screens: keep the flame above the rail. */
+@media (max-height: 720px) {
+  .kiss-sticky {
+    padding-top: calc(62px + env(safe-area-inset-top));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .kiss-preface {
+    font-size: 0.95rem;
+  }
+
+  .kiss-closer {
+    font-size: 1.15rem;
+  }
+
+  .kiss-glass {
+    top: 8%;
+    height: 54%;
+  }
+
+  .kiss-tapbtn {
+    top: 8%;
+    height: 54%;
+  }
+
+  .kiss-meet {
+    top: 30%;
+  }
+}
+
+@media (max-width: 360px) {
+  .kiss-frame-monogram {
+    font-size: clamp(2.2rem, 13vw, 3.2rem);
+  }
+
+  .kiss-stand {
+    width: 29%;
+  }
+
+  .kiss-stand--left {
+    left: 12%;
+  }
+
+  .kiss-stand--right {
+    right: 12%;
+  }
+}

@@ -8,6 +8,8 @@ import ChocolateJourney from "./ChocolateJourney";
 import Composer from "./Composer";
 import HugGate from "./HugGate";
 import HugJourney from "./HugJourney";
+import KissGate from "./KissGate";
+import KissJourney from "./KissJourney";
 import ParticleCanvas from "./ParticleCanvas";
 import ProposeGate from "./ProposeGate";
 import ProposeJourney from "./ProposeJourney";
@@ -330,6 +332,14 @@ export default function ValentineExperience() {
             reduced={motionMode === "reduced"}
             onOpen={handleGateOpen}
           />
+        ) : currentDay === 7 ? (
+          <KissGate
+            key={`kiss-gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}`}
+            data={data}
+            engineRef={engineRef}
+            reduced={motionMode === "reduced"}
+            onOpen={handleGateOpen}
+          />
         ) : (
           <SealedGate
             key={`gate-${data.giver}-${data.receiver}-${data.scope}-${data.day}-${currentDay}`}
@@ -401,6 +411,15 @@ export default function ValentineExperience() {
           ) : null}
           {currentDay === 6 ? (
             <HugJourney
+              data={data}
+              engineRef={engineRef}
+              motionMode={motionMode}
+              onReplay={handleReplay}
+              onCompose={handleCompose}
+            />
+          ) : null}
+          {currentDay === 7 ? (
+            <KissJourney
               data={data}
               engineRef={engineRef}
               motionMode={motionMode}

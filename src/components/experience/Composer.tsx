@@ -273,7 +273,7 @@ export default function Composer({ data, onSubmit, onResetSample }: ComposerProp
             {form.scope === "single" ? (
               <fieldset className="day-picker">
                 <legend className="field-label">
-                  Choose the day <span>Rose, Propose, Chocolate, Teddy, Promise and Hug are open in this preview</span>
+                  Choose the day <span>Rose, Propose, Chocolate, Teddy, Promise, Hug and Kiss are open in this preview</span>
                 </legend>
                 <div className="day-options">
                   {DAYS.map((day) => {
